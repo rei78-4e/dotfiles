@@ -31,14 +31,15 @@
     "enabled": true
   },
   "markdown_preview": {
-    "font_family": "PlemolJP",
+    "font_family": "Victor Mono",
     "code_font_family": "Victor Mono"
   },
 
   "when_closing_with_no_tabs": "close_window",
+
   "buffer_line_height": "standard",
   "buffer_font_family": "Victor Mono",
-  "buffer_font_fallbacks": ["PlemolJP", "Cica", "Moralerspace Argon HW"],
+  "buffer_font_fallbacks": ["PlemolJP Console", "Noto Sans CJK JP", "Symbols Nerd Font Mono"],
   "buffer_font_weight": 800.0,
 
   "ui_font_weight": 800.0,
@@ -83,7 +84,7 @@
       "provider": "deepseek",
       "model": "deepseek-flash",
       "enable_thinking": true,
-      "effort": "low"
+      "effort": "high"
     },
     "dock": "right",
     "favorite_models": [],
@@ -119,6 +120,14 @@
       }
     }
   },
+  "indent_guides": {
+    "enabled": true,
+    "line_width": 2,
+    "active_line_width": 2,
+    "coloring": "indent_aware",
+    "background_coloring": "disabled"
+  },
+  "colorize_brackets": true,
 "languages": {
   "CSS": {
    "format_on_save": "on"

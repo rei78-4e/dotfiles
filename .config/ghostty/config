@@ -1,6 +1,6 @@
 # Empty values reset the configuration to the default value
-font-family = "Monaspace Radon"
-font-family = "Cica"
+font-family = "Victor Mono"
+font-family = "Noto Sans CJK JP"
 font-size = 11
 
 # font-feature = "-calt,-liga,-dlig"

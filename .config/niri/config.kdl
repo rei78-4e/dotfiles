@@ -363,8 +363,8 @@ binds {
     XF86AudioLowerVolume allow-when-locked=true repeat=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%-"; }
     XF86AudioMute allow-when-locked=true repeat=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
     XF86AudioMicMute allow-when-locked=true repeat=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
-    XF86MonBrightnessUp allow-when-locked=true repeat=true { spawn "brightnessctl" "-e4" "-n2" "set" "3%+"; }
-    XF86MonBrightnessDown allow-when-locked=true repeat=true { spawn "brightnessctl" "-e4" "-n2" "set" "3%-"; }
+    XF86MonBrightnessUp allow-when-locked=true repeat=true { spawn "brightnessctl" "-e4" "-n2" "set" "2%+"; }
+    XF86MonBrightnessDown allow-when-locked=true repeat=true { spawn "brightnessctl" "-e4" "-n2" "set" "2%-"; }
     XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }

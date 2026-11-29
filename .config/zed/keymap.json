@@ -58,4 +58,10 @@
       "space space": "command_palette::Toggle"
     },
   },
+  {
+    "context": "Editor && vim_mode == visual",
+    "bindings": {
+      "space space": "command_palette::Toggle"
+    }
+  }
 ]

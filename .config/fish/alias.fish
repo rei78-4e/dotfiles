@@ -100,7 +100,7 @@ function git-log
 end
 
 abbr -a gst 'git status'
-abbr -a gda 'git --no-pager diff'
+abbr -a gda 'git diff'
 abbr -a gla git-log
 abbr -a gls "git-log 15"
 abbr -a gf 'git fetch'

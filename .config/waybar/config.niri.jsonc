@@ -17,6 +17,7 @@
     "memory",
     "temperature",
     "pulseaudio",
+    "backlight",
     "bluetooth",
     "network",
     "custom/battery",
@@ -118,6 +119,14 @@
       "default": ["󰕿", "󰖀", "󰕾"]
     },
     "on-click": "~/dotfiles/script/system_control.sh audio"
+  },
+  "backlight": {
+    "format": "{icon} {percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
+    "tooltip": false,
+    "on-scroll-up": "brightnessctl set 5%+",
+    "on-scroll-down": "brightnessctl set 5%-",
+    "on-click": "~/dotfiles/script/system_control.sh brightness"
   },
   "bluetooth": {
     "format": "{status}",

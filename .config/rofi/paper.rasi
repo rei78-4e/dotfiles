@@ -16,7 +16,7 @@
     rose-wash:   #ead2d9;
     warning:     #a84435;
 
-    font: "Monaspace Radon Var 13";
+    font: "Victor Mono SemiBold Italic 13";
 
     background-color: @paper;
     text-color:       @ink;
@@ -58,7 +58,7 @@ inputbar {
 prompt {
     background-color: transparent;
     text-color:       @ink;
-    font:             "0xProto Nerd Font 14";
+    font:             "Symbols Nerd Font 14";
 }
 
 entry {

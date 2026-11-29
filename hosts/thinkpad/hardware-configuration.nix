@@ -14,17 +14,21 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/mapper/luks-2f10e9ea-8b59-418a-99ad-b4d3812e0d10";
+    { device = "/dev/mapper/luks-aa84cfc9-76d3-41a1-8448-307be3a028f5";
       fsType = "ext4";
     };
 
-  boot.initrd.luks.devices."luks-2f10e9ea-8b59-418a-99ad-b4d3812e0d10".device = "/dev/disk/by-uuid/2f10e9ea-8b59-418a-99ad-b4d3812e0d10";
+  boot.initrd.luks.devices."luks-aa84cfc9-76d3-41a1-8448-307be3a028f5".device = "/dev/disk/by-uuid/aa84cfc9-76d3-41a1-8448-307be3a028f5";
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/7762-3DC9";
+    { device = "/dev/disk/by-uuid/950D-16D5";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
+
+  swapDevices =
+    [ { device = "/dev/mapper/luks-72aaf08b-682b-4b90-b966-abc0888036c0"; }
+    ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

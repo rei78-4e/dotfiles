@@ -1,11 +1,11 @@
 /* Quiet uncoated-paper Waybar theme. */
 * {
 	font-family:
-		"Monaspace Radon Var", "Annotation Mono", "Symbols Nerd Font",
-		"0xProto Nerd Font Mono", "0xProto Nerd Font", "Noto Sans CJK JP",
-		sans-serif;
+		"Victor Mono", "Symbols Nerd Font Mono", "Symbols Nerd Font",
+		"Noto Sans CJK JP", sans-serif;
 	font-size: 12px;
 	font-weight: 600;
+	font-style: italic;
 }
 
 window#waybar {
@@ -37,6 +37,7 @@ tooltip label {
 #custom-battery,
 #network,
 #pulseaudio,
+#backlight,
 #bluetooth,
 #temperature,
 #tray,
@@ -111,6 +112,7 @@ tooltip label {
 #custom-hypr-windows,
 #memory,
 #pulseaudio,
+#backlight,
 #bluetooth,
 #network,
 #custom-battery,

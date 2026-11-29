@@ -13,6 +13,9 @@ let mapleader = " "
 
 set number
 set relativenumber
+set hidden
+set updatetime=300
+set clipboard=unnamedplus
 set wildmenu
 set wildoptions=fuzzy,pum
 set wildmode=noselect:lastused,full
@@ -23,8 +26,9 @@ inoremap jj <Esc>
 
 augroup cursor_reset
   autocmd!
-  autocmd VimEnter * silent !echo -ne "\e[2 q"
-  autocmd VimLeave * silent !echo -ne "\e[ q"
+  autocmd VimEnter * call echoraw("\e[2 q")
+  autocmd VimLeave * call echoraw("\e[ q")
+augroup END
 
 function! s:UpdateBranch() abort
   let l:dir = shellescape(expand('%:p:h'))
@@ -53,4 +57,79 @@ augroup END
 call plug#begin()
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
+Plug 'yegappan/lsp'
 call plug#end()
+
+augroup custom_filetypes
+  autocmd!
+  autocmd BufNewFile,BufRead *.mbt setfiletype moonbit
+  autocmd BufNewFile,BufRead *.cz setfiletype brass
+augroup END
+
+let g:lsp_options = {
+      \ 'autoComplete': v:true,
+      \ 'autoHighlightDiags': v:true,
+      \ 'completionMatcher': 'fuzzy',
+      \ 'ignoreMissingServer': v:true,
+      \ 'popupBorder': v:true,
+      \ 'showDiagInPopup': v:true,
+      \ 'showSignature': v:true,
+      \ }
+
+" 言語(filetype) - LSP サーバー対応表 (PATH に存在するサーバーのみ自動登録)
+let s:lsp_catalog = [
+      \ { 'name': 'clangd',        'filetype': ['c', 'cpp', 'objc', 'objcpp'],                                            'path': 'clangd',                    'args': ['--background-index'] },
+      \ { 'name': 'rust-analyzer', 'filetype': ['rust'],                                                                  'path': 'rust-analyzer',             'args': [], 'syncInit': v:true },
+      \ { 'name': 'gopls',         'filetype': ['go', 'gomod', 'gowork', 'gotmpl'],                                       'path': 'gopls',                     'args': [], 'syncInit': v:true },
+      \ { 'name': 'zls',           'filetype': ['zig'],                                                                   'path': 'zls',                       'args': [] },
+      \ { 'name': 'basedpyright',  'filetype': ['python'],                                                                'path': 'basedpyright-langserver',   'args': ['--stdio'] },
+      \ { 'name': 'pyright',       'filetype': ['python'],                                                                'path': 'pyright-langserver',        'args': ['--stdio'] },
+      \ { 'name': 'typescript-ls', 'filetype': ['javascript', 'javascriptreact', 'typescript', 'typescriptreact'],        'path': 'typescript-language-server','args': ['--stdio'] },
+      \ { 'name': 'biome',         'filetype': ['javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'json', 'jsonc'], 'path': 'biome',             'args': ['lsp-proxy'] },
+      \ { 'name': 'astro-ls',      'filetype': ['astro'],                                                                 'path': 'astro-ls',                  'args': ['--stdio'] },
+      \ { 'name': 'html-ls',       'filetype': ['html'],                                                                  'path': 'vscode-html-language-server','args': ['--stdio'] },
+      \ { 'name': 'css-ls',        'filetype': ['css', 'scss', 'less'],                                                   'path': 'vscode-css-language-server','args': ['--stdio'] },
+      \ { 'name': 'emmet-ls',      'filetype': ['html', 'css', 'scss', 'sass', 'less', 'javascriptreact', 'typescriptreact', 'astro'], 'path': 'emmet-ls',     'args': ['--stdio'] },
+      \ { 'name': 'lua-ls',        'filetype': ['lua'],                                                                   'path': 'lua-language-server',       'args': [] },
+      \ { 'name': 'luau-lsp',      'filetype': ['luau'],                                                                  'path': 'luau-lsp',                  'args': ['lsp'] },
+      \ { 'name': 'nil',           'filetype': ['nix'],                                                                   'path': 'nil',                       'args': [] },
+      \ { 'name': 'tinymist',      'filetype': ['typst'],                                                                 'path': 'tinymist',                  'args': [] },
+      \ { 'name': 'ocamllsp',      'filetype': ['ocaml', 'ocamlinterface', 'ocamllex', 'menhir', 'dune'],                 'path': 'ocamllsp',                  'args': [] },
+      \ { 'name': 'gleam',         'filetype': ['gleam'],                                                                 'path': 'gleam',                     'args': ['lsp'] },
+      \ { 'name': 'tombi',         'filetype': ['toml'],                                                                  'path': 'tombi',                     'args': ['lsp'] },
+      \ { 'name': 'taplo',         'filetype': ['toml'],                                                                  'path': 'taplo',                     'args': ['lsp', 'stdio'] },
+      \ { 'name': 'moonbit-lsp',   'filetype': ['moonbit'],                                                               'path': 'moonbit-lsp',               'args': [], 'rootSearch': ['moon.mod.json', 'moon.pkg.json'] },
+      \ { 'name': 'brass-czpm',    'filetype': ['brass'],                                                                 'path': 'czpm',                      'args': ['lsp'], 'rootSearch': ['package.toml'] },
+      \ { 'name': 'brass-czls',    'filetype': ['brass'],                                                                 'path': 'czls',                      'args': [] },
+      \ { 'name': 'bash-ls',       'filetype': ['sh', 'bash', 'zsh'],                                                     'path': 'bash-language-server',      'args': ['start'] },
+      \ { 'name': 'yaml-ls',       'filetype': ['yaml'],                                                                  'path': 'yaml-language-server',      'args': ['--stdio'] },
+      \ { 'name': 'json-ls',       'filetype': ['json', 'jsonc'],                                                         'path': 'vscode-json-language-server','args': ['--stdio'] },
+      \ { 'name': 'vim-ls',        'filetype': ['vim'],                                                                   'path': 'vim-language-server',       'args': ['--stdio'] },
+      \ ]
+
+let g:lsp_servers = filter(copy(s:lsp_catalog), {_, s -> executable(s.path)})
+
+function! s:OnLspAttach() abort
+  nnoremap <buffer> <silent> K          <Cmd>LspHover<CR>
+  nnoremap <buffer> <silent> gd         <Cmd>LspGotoDefinition<CR>
+  nnoremap <buffer> <silent> gr         <Cmd>LspShowReferences<CR>
+  nnoremap <buffer> <silent> gi         <Cmd>LspGotoImpl<CR>
+  nnoremap <buffer> <silent> gt         <Cmd>LspGotoTypeDef<CR>
+  nnoremap <buffer> <silent> [d         <Cmd>LspDiag prevWrap<CR>
+  nnoremap <buffer> <silent> ]d         <Cmd>LspDiag nextWrap<CR>
+  nnoremap <buffer> <silent> <leader>ca <Cmd>LspCodeAction<CR>
+  nnoremap <buffer> <silent> <leader>rn <Cmd>LspRename<CR>
+  nnoremap <buffer> <silent> <leader>F  <Cmd>LspFormat<CR>
+endfunction
+
+function! s:OnLspDetach() abort
+  for l:lhs in ['K', 'gd', 'gr', 'gi', 'gt', '[d', ']d', '<leader>ca', '<leader>rn', '<leader>F']
+    silent! execute 'nunmap <buffer> ' . l:lhs
+  endfor
+endfunction
+
+augroup lsp_keymaps
+  autocmd!
+  autocmd User LspAttached call s:OnLspAttach()
+  autocmd User LspDetached call s:OnLspDetach()
+augroup END

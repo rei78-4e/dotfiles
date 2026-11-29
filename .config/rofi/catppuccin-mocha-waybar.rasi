@@ -18,6 +18,8 @@
     border-color:   #cba6f7;                     // Mauve border
     border-pink:    #f5c2e7;                     // Pink border
     
+    font: "Victor Mono SemiBold Italic 13";
+
     background-color: transparent;
     text-color: @fg-text;
     
@@ -57,7 +59,7 @@ inputbar {
 prompt {
     background-color: transparent;
     text-color: @fg-pink;
-    font: "0xProto Nerd Font 14";
+    font: "Symbols Nerd Font 14";
 }
 
 entry {

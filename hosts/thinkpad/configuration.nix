@@ -70,7 +70,7 @@ in
     # ../../modules/thinkpad.nix
   ];
 
-  networking.hostName = "neve";
+  networking.hostName = "hexe";
   environment.etc."dotfiles-host".text = "thinkpad\n";
   networking.networkmanager.enable = true;
   networking.networkmanager.dns = "none";
@@ -324,25 +324,45 @@ in
     }
   ];
 
+  # The LUKS swap partition is referenced by mapper path in fstab. It must be
+  # unlocked in the initrd too, otherwise boot waits forever for
+  # /dev/mapper/luks-72aaf08b-... and never reaches the login prompt.
+  boot.initrd.luks.devices."luks-72aaf08b-682b-4b90-b966-abc0888036c0".device =
+    "/dev/disk/by-uuid/72aaf08b-682b-4b90-b966-abc0888036c0";
+
   # The hibernation image lives in /swapfile on the encrypted root filesystem.
   # Point resume= at the unlocked mapper device, not the inner ext4 UUID from
   # HibernateLocation: that UUID only exists after the LUKS passphrase is
   # entered, and the EFI-variable path times out after 2 minutes. An explicit
   # resume= makes systemd wait indefinitely, so a slow passphrase entry no
   # longer turns a resume into a fresh boot (which looks like a logout).
-  boot.resumeDevice = "/dev/mapper/luks-2f10e9ea-8b59-418a-99ad-b4d3812e0d10";
+  # Keep this mapper name in sync with the root LUKS UUID in
+  # hardware-configuration.nix.
+  boot.resumeDevice = "/dev/mapper/luks-aa84cfc9-76d3-41a1-8448-307be3a028f5";
 
-  # zswap instead of zram: when hibernation shrinks memory, zram swaps into RAM
-  # itself and image creation fails with -ENOMEM. zswap writes back to the disk swap.
+  # Compressed swap lives in RAM (zram). zswap is not used: it intercepts
+  # pages destined for disk swap before they reach zram, so enabling both
+  # makes zram nearly unused. The disk swaps above stay as the overflow and as
+  # the hibernation target.
+  #
+  # Hibernation caveat: while the image is built the kernel shrinks memory by
+  # swapping pages out, and with zram as the highest-priority swap those pages
+  # stay in RAM, so image creation can fail with -ENOMEM under memory pressure
+  # (the reason zswap was used before). /swapfile with resume_offset is still
+  # the image destination, so hibernation itself remains wired up.
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 50;
+    priority = 100;
+  };
+
   boot.kernelParams = [
-    "zswap.enabled=1"
-    "zswap.compressor=zstd"
-    "zswap.max_pool_percent=25"
     # Physical offset of /swapfile's first extent in pages (same unit as
     # resume_offset= and as the HibernateLocation EFI variable). Get it from the
     # first physical_offset (4K blocks) row of `sudo filefrag -v /swapfile`.
     # Recheck if the swapfile is recreated, since the offset moves.
-    "resume_offset=55150592"
+    "resume_offset=112930816"
   ];
 
   # After a long s2idle the firmware SMI can wedge and an EFI runtime call hangs

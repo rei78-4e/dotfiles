@@ -12,7 +12,7 @@
     gold: #f6c177;
     leaf: #a6d189;
 
-    font: "Monaspace Radon Var 13";
+    font: "Victor Mono SemiBold Italic 13";
     background-color: transparent;
     text-color: @text;
     margin: 0;

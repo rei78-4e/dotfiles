@@ -4,7 +4,7 @@
 configuration {
     // General settings
     modi: "drun,run,window";
-    font: "Monaspace Radon Var 13";
+    font: "Victor Mono SemiBold Italic 13";
     show-icons: true;
     icon-theme: "Adwaita";
     display-drun: "󰍉";

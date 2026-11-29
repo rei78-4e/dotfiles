@@ -23,14 +23,15 @@
 
 * {
   font-family:
-    "Annotation Mono",
-    "0xProto Nerd Font Mono",
-    "0xProto Nerd Font",
+    "Victor Mono",
+    "Symbols Nerd Font Mono",
+    "Symbols Nerd Font",
     "Noto Sans CJK JP",
     sans-serif;
   color: @ink;
   font-size: 13px;
   font-weight: 600;
+  font-style: italic;
   min-height: 0;
 }
 

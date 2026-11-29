@@ -54,7 +54,29 @@
         ("nongnu" . "https://elpa.nongnu.org/nongnu/")
         ("melpa" . "https://melpa.org/packages/")))
 
-(setq package-user-dir (expand-file-name "elpa" rei78/data-dir))
+(setq package-user-dir (expand-file-name "elpa" rei78/data-dir)
+      ;; `package-gnupghome-dir' is initialized from the default
+      ;; `package-user-dir', so it must be moved along with it.  Otherwise
+      ;; signature checks run against a nonexistent GnuPG home and every
+      ;; signed archive download fails with `bad-signature'.
+      package-gnupghome-dir (expand-file-name "gnupg" package-user-dir))
+
+;; `package-vc' downloads archive metadata without importing the keyring
+;; first, so do it here once the package directory is known.
+(let ((keyring (expand-file-name "package-keyring.gpg" data-directory)))
+  (when (and (file-exists-p keyring)
+             (not (file-exists-p (expand-file-name "pubring.kbx"
+                                                   package-gnupghome-dir))))
+    (condition-case err
+        (package-import-keyring keyring)
+      (error (message "package: cannot import keyring: %s"
+                      (error-message-string err))))))
+
+;; Load `package-vc' before the archives are read so its read hook can reuse
+;; the cached `elpa-packages.eld' files instead of downloading them on every
+;; start.
+(require 'package-vc)
+
 (package-initialize)
 
 (defconst rei78/package-archive-max-age (* 3 24 60 60)
@@ -140,12 +162,16 @@
      (_ 'box))))
 
 ;;; lightweight effects
-(pixel-scroll-precision-mode 1)
-(setq pixel-scroll-precision-large-scroll-height 40.0
-      pixel-scroll-precision-interpolate-page t)
+(use-package ultra-scroll
+  :demand t
+  :config
+  (ultra-scroll-mode 1))
 (setq eglot-events-buffer-config '(:size 0)) ; ログを切って高速化
 (setq read-process-output-max (* 1024 1024))
-(use-package gcmh :config (gcmh-mode 1))
+(use-package gcmh
+  :demand t
+  :config
+  (gcmh-mode 1))
 (global-so-long-mode 1) ; 長い行でのフリーズを防ぐ
 
 ;;; Files, backups, and XDG-friendly state
@@ -186,6 +212,9 @@
       fill-column 100
       indent-tabs-mode nil)
 
+(setq isearch-lazy-count t)
+(setq lazy-count-prefix-format "%s/%s ")
+
 ;; On PGTK/Wayland every blink re-sends the text-input cursor rectangle and
 ;; makes the fcitx5 candidate window jump, so keep the caret static.
 (blink-cursor-mode -1)
@@ -200,8 +229,6 @@
 (set-language-environment "UTF-8")
 (prefer-coding-system 'utf-8)
 
-(global-display-line-numbers-mode 1)
-(setq display-line-numbers-type 'relative)
 (column-number-mode 1)
 (size-indication-mode 1)
 (show-paren-mode 1)
@@ -271,27 +298,28 @@
     display-fill-column-indicator)
   "Buffer faces that should inherit the transparent frame background.")
 
-(defconst rei78/opaque-ui-faces
-  '((menu . rei78/opaque-ui-background-active)
-    (tab-bar . rei78/opaque-ui-background-active)
-    (tab-bar-tab . rei78/opaque-ui-background)
-    (tab-bar-tab-inactive . rei78/opaque-ui-background-active)
-    (tab-bar-tab-group-current . rei78/opaque-ui-background)
-    (tab-bar-tab-group-inactive . rei78/opaque-ui-background-active)
-    (tab-bar-tab-ungrouped . rei78/opaque-ui-background-active)
-    (tab-line . rei78/opaque-ui-background)
-    (tab-line-tab . rei78/opaque-ui-background-active)
-    (tab-line-tab-current . rei78/opaque-ui-background-active)
-    (tab-line-tab-inactive . rei78/opaque-ui-background)
-    (tab-line-highlight . rei78/opaque-ui-background-active)
-    (tab-line-close-highlight . rei78/opaque-ui-background-active)
-    (header-line . rei78/opaque-ui-background)
-    (header-line-highlight . rei78/opaque-ui-background-active)
-    (mode-line . rei78/opaque-ui-background-active)
-    (mode-line-active . rei78/opaque-ui-background-active)
-    (mode-line-inactive . rei78/opaque-ui-background)
-    (mode-line-highlight . rei78/opaque-ui-background-active))
-  "UI faces that should stay opaque in GUI frames.")
+;; Disabled so mode-line and other UI faces use the theme defaults.
+;; (defconst rei78/opaque-ui-faces
+;;   '((menu . rei78/opaque-ui-background-active)
+;;     (tab-bar . rei78/opaque-ui-background-active)
+;;     (tab-bar-tab . rei78/opaque-ui-background)
+;;     (tab-bar-tab-inactive . rei78/opaque-ui-background-active)
+;;     (tab-bar-tab-group-current . rei78/opaque-ui-background)
+;;     (tab-bar-tab-group-inactive . rei78/opaque-ui-background-active)
+;;     (tab-bar-tab-ungrouped . rei78/opaque-ui-background-active)
+;;     (tab-line . rei78/opaque-ui-background)
+;;     (tab-line-tab . rei78/opaque-ui-background-active)
+;;     (tab-line-tab-current . rei78/opaque-ui-background-active)
+;;     (tab-line-tab-inactive . rei78/opaque-ui-background)
+;;     (tab-line-highlight . rei78/opaque-ui-background-active)
+;;     (tab-line-close-highlight . rei78/opaque-ui-background-active)
+;;     (header-line . rei78/opaque-ui-background)
+;;     (header-line-highlight . rei78/opaque-ui-background-active)
+;;     (mode-line . rei78/opaque-ui-background-active)
+;;     (mode-line-active . rei78/opaque-ui-background-active)
+;;     (mode-line-inactive . rei78/opaque-ui-background)
+;;     (mode-line-highlight . rei78/opaque-ui-background-active))
+;;   "UI faces that should stay opaque in GUI frames.")
 
 (defun rei78/style-tab-line (&optional frame)
   "Give tabs a flat appearance with a clear selected state in FRAME."
@@ -333,12 +361,13 @@
                                (if (equal (frame-parameter frame 'title) "Scratchpad Emacs")
                                    100
                                  rei78/buffer-alpha-background))
-          (dolist (entry rei78/opaque-ui-faces)
-            (let ((face (car entry))
-                  (background (symbol-value (cdr entry))))
-              (when (facep face)
-                (set-face-attribute face frame :background background)
-                (set-face-attribute face t :background background))))
+          ;; Disabled so mode-line and other UI faces use the theme defaults.
+          ;; (dolist (entry rei78/opaque-ui-faces)
+          ;;   (let ((face (car entry))
+          ;;         (background (symbol-value (cdr entry))))
+          ;;     (when (facep face)
+          ;;       (set-face-attribute face frame :background background)
+          ;;       (set-face-attribute face t :background background))))
           (rei78/style-tab-line frame))
       (modify-frame-parameters frame '((background-color . "unspecified-bg"))))))
 
@@ -354,10 +383,17 @@
 (advice-add 'load-theme :after #'rei78/reapply-frame-appearance)
 (rei78/apply-frame-appearance)
 
-(defconst rei78/default-font-family "Monaspace Radon Var")
-(defconst rei78/default-font-height 100)
-(defconst rei78/cjk-font-family "Cica")
+(defconst rei78/default-font-family "Victor Mono")
+(defconst rei78/default-font-height 115)
+(defconst rei78/cjk-font-family "Noto Sans CJK JP")
 (defconst rei78/icon-font-family "Symbols Nerd Font Mono")
+
+(use-package ligature
+  :config
+  (ligature-set-ligatures '(prog-mode org-mode)
+                          '("->" "=>" "==" "!=" ">=" "<=" "::" "|>" "<|" "&&" "||"
+                            "++" "..." "<-" "</" "/>"))
+  (global-ligature-mode t))
 
 (add-to-list 'default-frame-alist
              `(font . ,(format "%s-%d" rei78/default-font-family (/ rei78/default-font-height 10))))
@@ -374,6 +410,7 @@ soon as an emacsclient GUI frame is created."
         (when (member rei78/default-font-family (font-family-list))
           (set-face-attribute 'default frame
                               :family rei78/default-font-family
+                              :weight 'semi-bold
                               :height rei78/default-font-height))
         (when (member rei78/cjk-font-family (font-family-list))
           (dolist (charset '(kana han cjk-misc))
@@ -413,13 +450,13 @@ soon as an emacsclient GUI frame is created."
 ;; Load Org's faces before enabling the theme.  Otherwise faces created only
 ;; when Org loads (notably TODO/DONE) retain Emacs's bright default colors.
 (require 'org)
-(load-theme 'rose-pine-dawn t)
+(load-theme 'modus-operandi t)
 
 (defun rei78/toggle-theme ()
   "Reload the configured theme."
   (interactive)
   (mapc #'disable-theme custom-enabled-themes)
-  (load-theme 'rose-pine-dawn t))
+  (load-theme 'modus-operandi t))
 
 (use-package doom-modeline
   :hook (after-init . doom-modeline-mode)
@@ -493,28 +530,43 @@ soon as an emacsclient GUI frame is created."
     :prefix "SPC"
     :non-normal-prefix "C-SPC")
 
-  (defconst rei78/toggle-term-buffer-name "*eat*")
+  (defun rei78/toggle-term--current-buffer ()
+    "Return the live toggle terminal buffer for the selected frame, or nil."
+    (let ((buffer (frame-parameter nil 'rei78/eat-buffer)))
+      (when (buffer-live-p buffer)
+        buffer)))
 
   (defun rei78/toggle-term--buffer ()
-    "Return the reusable toggle terminal buffer, creating it if needed."
-    (let ((buffer (get-buffer rei78/toggle-term-buffer-name)))
+    "Return the reusable toggle terminal buffer for the current frame."
+    (let ((buffer (rei78/toggle-term--current-buffer)))
       (when (and buffer
                  (not (process-live-p (get-buffer-process buffer))))
         (kill-buffer buffer)
+        (set-frame-parameter nil 'rei78/eat-buffer nil)
         (setq buffer nil))
       (or buffer
-          (progn
-            ;; `eat' creates *eat* on first use and reuses it thereafter.
-            ;; Preserve the current layout because the toggle function places
-            ;; the buffer in its own bottom side window below.
-            (save-window-excursion
-              (eat))
-            (get-buffer rei78/toggle-term-buffer-name)))))
+          ;; Pass a non-numeric argument so `eat' creates a dedicated buffer
+          ;; for this frame instead of sharing the global `*eat*' buffer.
+          ;; Preserve the current layout because the toggle function places
+          ;; the buffer in its own bottom side window below.
+          (let ((new-buffer (save-window-excursion (eat nil t))))
+            (set-frame-parameter nil 'rei78/eat-buffer new-buffer)
+            new-buffer))))
+
+  (defun rei78/toggle-term--cleanup-frame (frame)
+    "Kill FRAME's toggle terminal buffer when FRAME is deleted."
+    (let ((buffer (frame-parameter frame 'rei78/eat-buffer)))
+      (when (buffer-live-p buffer)
+        (when-let* ((process (get-buffer-process buffer)))
+          (set-process-query-on-exit-flag process nil))
+        (kill-buffer buffer))))
+
+  (add-hook 'delete-frame-functions #'rei78/toggle-term--cleanup-frame)
 
   (defun rei78/toggle-term ()
-    "Toggle a reusable terminal in a bottom side window."
+    "Toggle a reusable terminal for the current frame in a bottom side window."
     (interactive)
-    (let* ((buffer (get-buffer rei78/toggle-term-buffer-name))
+    (let* ((buffer (rei78/toggle-term--current-buffer))
            (window (and buffer
                         (get-buffer-window buffer (selected-frame)))))
       (if (window-live-p window)
@@ -537,7 +589,7 @@ soon as an emacsclient GUI frame is created."
     "SPC" '(execute-extended-command :which-key "M-x")
     "d" '(dired-jump :which-key "filer")
     "n" '(consult-focus-lines :which-key "hide non-matches")
-    "f" '(rei78/consult-fd-buffer-tab :which-key "find files")
+    "f" '(rei78/fzf-find-file :which-key "find files")
     "/" '(consult-ripgrep :which-key "grep")
     "m" '(consult-mark :which-key "marks")
     "u" '(undo-redo :which-key "undo redo")
@@ -667,10 +719,66 @@ soon as an emacsclient GUI frame is created."
   (consult-fd-args "fd --color=never --hidden --exclude .git")
   (consult-ripgrep-args "rg --null --line-buffered --color=never --max-columns=1000 --path-separator / --smart-case --hidden --glob !.git"))
 
-(defun rei78/consult-fd-buffer-tab ()
-  "Find files with `consult-fd', showing opened buffers in `tab-line-mode'."
-  (interactive)
-  (call-interactively #'consult-fd))
+(use-package beframe
+  :demand t
+  :bind ("C-c b" . beframe-prefix-map)
+  :config
+  (beframe-mode 1)
+  (with-eval-after-load 'consult
+    (defun rei78/consult-beframe-buffer-list (&optional frame)
+      "Return FRAME's Beframe buffers sorted by visibility."
+      (beframe-buffer-list frame :sort #'beframe-buffer-sort-visibility))
+    (setq consult-buffer-list-function #'rei78/consult-beframe-buffer-list)))
+
+(defconst rei78/fzf-fd-args
+  '("fd" "--color=never" "--hidden"
+    "--exclude" ".git"
+    "--exclude" ".cache"
+    "--exclude" "node_modules")
+  "Base `fd' arguments used by `rei78/fzf-find-file'.")
+
+(defun rei78/fzf-find-file (&optional dir initial)
+  "Find files with `fd' and `fzf --filter' in DIR via Consult."
+  (interactive "P")
+  (require 'consult)
+  (if (not (and (executable-find "fd") (executable-find "fzf")))
+      (consult-fd dir initial)
+    (pcase-let* ((`(,prompt ,paths ,dir) (consult--directory-prompt "Fzf" dir))
+                 (default-directory dir)
+                 (search-args (unless (equal paths '("."))
+                                (mapcan (lambda (p) (list "--search-path" p)) paths)))
+                 (fd-args (append rei78/fzf-fd-args search-args))
+                 (fd-cmd (mapconcat #'shell-quote-argument fd-args " "))
+                 (builder
+                  (lambda (input)
+                    (if (string-blank-p input)
+                        (append fd-args '("--max-results" "200"))
+                      (list "sh" "-c"
+                            (concat fd-cmd " | fzf --filter=\"$1\" | head -n 200")
+                            "fzf-find" input))))
+                 (async
+                  (consult--process-collection builder
+                    :min-input 0
+                    :throttle 0.05
+                    :debounce 0.05
+                    :file-handler t
+                    :transform (consult--async-map
+                                (lambda (x) (string-remove-prefix "./" x))))))
+      (find-file
+       (consult--read async
+                      :prompt prompt
+                      :sort nil
+                      :require-match t
+                      :initial initial
+                      :add-history (thing-at-point 'filename)
+                      :category 'file
+                      :history '(:input consult--find-history)
+                      :async-wrap (lambda (inner)
+                                    (consult--async-pipeline
+                                     (consult--async-split 'none)
+                                     inner
+                                     (consult--async-indicator)
+                                     (consult--async-refresh 0.05))))))))
 
 (defun rei78/ghq-open-repository ()
   "Select a ghq repository with completion and open its root directory."
@@ -908,7 +1016,13 @@ identifiers."
   ;; Org syntax defines a TAB as eight columns.  A different value can corrupt
   ;; org-element's position cache even when indentation itself uses spaces.
   (setq-local tab-width 8
-              truncate-lines nil))
+              truncate-lines nil)
+  ;; Line numbers slow down scrolling in Org buffers.
+  (display-line-numbers-mode -1))
+;; バッファの総行数から幅を決める(スクロールで幅が変わらない)
+(setq display-line-numbers-width-start t)
+;; 幅は広がるだけで縮まない
+(setq display-line-numbers-grow-only t)
 
 (defun rei78/org-insert-current-timestamp ()
   "Insert the current date and time as an active Org timestamp at point."
@@ -1000,6 +1114,14 @@ identifiers."
 
 ;; Render Typst math and @@typst:...@@ snippets inline, revealing the source
 ;; with the same rules as org-appear.
+;;
+;; An interrupted clone leaves an unregistered checkout behind, and
+;; `package-vc' then asks interactively whether to overwrite it.  That aborts
+;; noninteractive startup (the systemd daemon), so drop the leftover first.
+(let ((dir (expand-file-name "org-typst-inline" package-user-dir)))
+  (when (and (file-directory-p dir)
+             (not (package-installed-p 'org-typst-inline)))
+    (delete-directory dir t)))
 (use-package org-typst-inline
   :vc (:url "https://github.com/rei78-4e/org-typst-inline" :rev :newest)
   :hook (org-mode . org-typst-inline-mode)
@@ -1345,7 +1467,7 @@ Child headings keep their relative depth."
   "Asynchronously commit the file written by a finalized Org capture."
   (unless org-note-abort
     (when-let* ((file (buffer-file-name (org-capture-get :buffer)))
-                (repository (vc-git-root file)))
+                (repository (vjc-git-root file)))
       (let ((entry (cons repository (file-relative-name file repository))))
         (unless (member entry rei78/org-capture-git-queue)
           (push entry rei78/org-capture-git-queue))

@@ -1,0 +1,79 @@
+font_size 10
+modify_font cell_height 100%
+modify_font cell_width 100%
+cursor_shape beam
+cursor_trail 3
+# cursor_trail_decay 0.1 0.4
+
+enable_audio_bell no
+notify_on_cmd_finish unfocused 10.0
+
+tab_bar_edge top
+tab_bar_margin_width 0.0
+tab_bar_margin_height 4.0 4.0
+tab_bar_style separator
+tab_separator " | "
+tab_activity_symbol '! '
+
+# theme
+# include themes/rose-pine-moon.conf
+include themes/rose-pine-dawn.conf
+env TERM_BACKGROUND=light
+# selection_background #c4a7e7
+# selection_foreground #232136
+
+# tab colors (override theme for readability)
+active_tab_foreground   #faf4ed
+active_tab_background   #907aa9
+active_tab_font_style   bold
+inactive_tab_foreground #797593
+inactive_tab_font_style normal
+
+# borders (must come after theme include, which also sets border colors)
+# draw_minimal_borders no
+window_border_width 4px
+active_border_color #d38ca0
+inactive_border_color #cccccc
+
+# background_opacity 0.6
+
+scrollbar hovered
+
+# BEGIN_KITTY_FONTS
+font_family      family='Victor Mono' style=SemiBold
+bold_font        family='Victor Mono' style=Bold
+italic_font      family='Victor Mono' style='SemiBold Italic'
+bold_italic_font family='Victor Mono' style='Bold Italic'
+# END_KITTY_FONTS
+
+# symbol_map U+3000-U+303F,U+3040-U+309F,U+30A0-U+30FF,U+31F0-U+31FF,U+4E00-U+9FFF,U+FF00-U+FFEF Noto Sans Mono CJK JP
+symbol_map U+0023 IBM Plex Mono Var
+
+map ctrl+shift+t launch --cwd=current --type=tab
+map ctrl+shift+n new_os_window_with_cwd
+map ctrl+shift+, load_config_file
+
+map ctrl+shift+w close_window
+map ctrl+shift+j launch --location=hsplit --cwd current
+map ctrl+shift+l launch --location=vsplit --cwd current
+map ctrl+shift+k combine : launch --location=hsplit --cwd current : move_window up
+map ctrl+shift+h combine : launch --location=vsplit --cwd current : move_window left
+
+# map ctrl+h neighboring_window left
+# map ctrl+l neighboring_window right
+# map ctrl+k neighboring_window up
+# map ctrl+j neighboring_window down
+
+map ctrl+[ resize_window narrower 10
+map ctrl+] resize_window wider 10
+map ctrl+{ resize_window taller 10
+map ctrl+} resize_window shorter 10
+
+mouse_map ctrl+left click ungrabbed mouse_handle_click link
+allow_remote_control yes
+enabled_layouts splits
+shell_integration enabled
+listen_on unix:/tmp/mykitty
+
+clipboard_control write-clipboard write-primary read-clipboard read-primary
+

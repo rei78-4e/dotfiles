@@ -204,7 +204,6 @@ in
       unitConfig = {
         PartOf = [ "graphical-session.target" ];
         After = [ "graphical-session.target" ];
-        Conflicts = [ "noctalia.service" ];
       };
       serviceConfig = {
         ExecStart = "${pkgs.awww}/bin/awww-daemon";
@@ -227,7 +226,6 @@ in
           "awww.service"
           "swaync.service"
         ];
-        Conflicts = [ "noctalia.service" ];
       };
       serviceConfig = {
         ExecStart = waybarLaunch;
@@ -242,7 +240,6 @@ in
       unitConfig = {
         PartOf = [ "waybar.service" ];
         After = [ "graphical-session.target" ];
-        Conflicts = [ "noctalia.service" ];
       };
       serviceConfig = {
         Type = "dbus";
@@ -343,16 +340,16 @@ in
     ];
     fontconfig.defaultFonts = {
       sansSerif = [
-        "Noto Sans"
+        "Victor Mono"
         "Noto Sans CJK JP"
       ];
       serif = [
-        "Noto Serif"
+        "Victor Mono"
         "Noto Serif CJK JP"
       ];
       monospace = [
-        "Monaspace Radon"
-        "Noto Sans Mono CJK JP"
+        "Victor Mono"
+        "Noto Sans CJK JP"
         "Symbols Nerd Font Mono"
       ];
       emoji = [ "Noto Color Emoji" ];

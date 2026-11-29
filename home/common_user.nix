@@ -109,7 +109,7 @@ let
     mosh
 
     # ===== Editor =====
-    vim
+    vim-full
     neovim
     helix-git
     tree-sitter
@@ -126,6 +126,7 @@ let
 
     # ===== Shell =====
     fish
+    nushell
 
     # ===== cli =====
     fd
@@ -251,6 +252,7 @@ let
   standaloneNixPackages = with pkgs; [
     lazygit
     yazi
+    victor-mono
   ];
 
   mkConfigLink = name: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/${name}";
@@ -473,6 +475,14 @@ in
         source = mkConfigLink "zed";
         recursive = false;
       };
+      # Minimal user fontconfig rules: CJK fallback for the UI font and
+      # upright Nerd Font icons under italic text.
+      "fontconfig/conf.d/60-victor-mono-japanese.conf" = {
+        source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/fontconfig/conf.d/60-victor-mono-japanese.conf";
+      };
+      "fontconfig/conf.d/61-icons-upright.conf" = {
+        source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/fontconfig/conf.d/61-icons-upright.conf";
+      };
     };
 
     xdg.desktopEntries.emacs = lib.mkIf (!standalone) {
@@ -496,27 +506,7 @@ in
       settings.StartupWMClass = "Emacsd";
     };
 
-    # Keep Noctalia available for manual use; Waybar starts with the session.
-    systemd.user.services.noctalia = {
-      Unit = {
-        Description = "Noctalia status bar";
-        PartOf = [ "graphical-session.target" ];
-        After = [ "graphical-session.target" ];
-        Conflicts = [ "waybar.service" ];
-      };
-
-      Service = {
-        Type = "simple";
-        ExecStart = "${lib.getExe pkgs.noctalia}";
-        Restart = "on-failure";
-        RestartSec = 2;
-        StandardOutput = "journal";
-        StandardError = "journal";
-      };
-    };
-
     # awww.service (modules/desktop.nix) が動いている間だけ壁紙を回す。
-    # Noctalia 使用中は awww が Conflicts で止まるので ExecCondition でスキップする。
     systemd.user.services.cycle_wallpaper = {
       Unit = {
         Description = "Cycle wallpaper with wlmstr";

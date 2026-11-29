@@ -30,7 +30,7 @@
     fg-text:       #e0def4;
     fg-subtle:     #908caa;
 
-    font:             "Monaspace Radon Var 13";
+    font:             "Victor Mono SemiBold Italic 13";
 
     background-color: transparent;
     text-color:       @fg-text;
@@ -72,8 +72,8 @@ inputbar {
 prompt {
     background-color: transparent;
     text-color:       @neon-pink;
-    font:             "0xProto Nerd Font 14";
-    /* Nerd Font for the mode icon; body text uses Monaspace Radon from * */
+    font:             "Symbols Nerd Font 14";
+    /* Nerd Font for the mode icon; body text uses Victor Mono from * */
 }
 
 entry {

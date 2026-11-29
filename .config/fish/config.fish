@@ -52,6 +52,7 @@ fish_add_path -g (go env GOPATH)/bin
 # Linux
 fish_add_path -g /opt/rocm/bin
 fish_add_path -g $HOME/.local/bin/lap_tap
+fish_add_path -g $HOME/.local/bin
 set -gx LD_LIBRARY_PATH $LD_LIBRARY_PATH /opt/rocm/lib
 set -gx ROCM_PATH /opt/rocm
 set -gx HSA_OVERRIDE_GFX_VERSION 10.3.0
@@ -80,7 +81,7 @@ set -gx QT_IM_MODULE fcitx
 set -gx XMODIFIERS @im=fcitx
 set -gx HYPRSHOT_DIR "$HOME/Desktop/"
 
-set -gx EDITOR hx
+set -gx EDITOR vim
 set -gx NPM_CONFIG_PREFIX $HOME/.npm-global
 set -gx BUN_INSTALL $HOME/.cache/.bun
 
