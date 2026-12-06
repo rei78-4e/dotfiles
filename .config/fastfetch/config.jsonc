@@ -1,135 +1,67 @@
 {
-  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
   "logo": {
-    "type": "auto",
+    "type": "small",
+    "position": "left",
     "color": {
-      "1": "#58B3E8",
-      "2": "#3C9FE6",
-      "3": "#294172"
+      "1": "#1e66f5",
+      "2": "#209fb5",
+      "3": "#7287fd"
     },
     "padding": {
       "top": 1,
-      "left": 4
+      "right": 3
     }
   },
-
   "display": {
     "separator": " ",
+    "brightColor": false,
+    "key": { "width": 16 },
     "color": {
-      "keys": "#F962C9",
-      "title": "#F72576",
-      "separator": "#a29bfe",
-      "1": "#F962C9"
+      "keys": "#7287fd",
+      "title": "#8839ef",
+      "output": "#4c4f69",
+      "separator": "#7287fd"
+    },
+    "bar": {
+      "char": { "elapsed": "=", "total": "-" },
+      "border": { "left": "[ ", "right": " ]" },
+      "color": { "total": "#9ca0b0", "border": "#7287fd" },
+      "width": 14
+    },
+    "percent": {
+      "type": ["bar"],
+      "color": { "green": "#40a02b", "yellow": "#df8e1d", "red": "#d20f39" }
     }
   },
-
   "modules": [
-    {
-      "type": "custom",
-      "format": "{##a29bfe}╭──────────────── System ────────────────╮ "
-    },
+    { "type": "title", "key": " ", "outputColor": "#8839ef", "format": "                    {user-name}@{host-name}" },
+    { "type": "break" },
 
-    {
-      "type": "os",
-      "key": "{##a29bfe}│  󰍹 OS      "
-    },
-    {
-      "type": "host",
-      "key": "{##a29bfe}│  󰟀 Host    "
-    },
-    {
-      "type": "kernel",
-      "key": "{##a29bfe}│   Kernel  "
-    },
-    {
-      "type": "uptime",
-      "key": "{##a29bfe}│  󰅐 Uptime  "
-    },
-    {
-      "type": "custom",
-      "format": "{##a29bfe}╰────────────────────────────────────────╯"
-    },
+    { "type": "custom", "key": " ", "format": "{##7287fd}╭─" },
+    { "type": "os", "key": "{##7287fd}│  {##d20f39}󱄅 {##ea76cb}os" },
+    { "type": "kernel", "key": "{##7287fd}│  {##df8e1d}󰒓 {##df8e1d}kernel" },
+    { "type": "packages", "key": "{##7287fd}│  {##1e66f5}󰏗 {##1e66f5}packages" },
+    { "type": "uptime", "key": "{##7287fd}│  {##ea76cb}󰥔 {##ea76cb}uptime" },
+    { "type": "custom", "key": " ", "format": "{##7287fd}╰─" },
+    { "type": "break" },
 
-    {
-      "type": "custom",
-      "format": "{##fdcb6e}╭─────────────── Software ───────────────╮ "
-    },
+    { "type": "custom", "key": " ", "format": "{##7287fd}╭─" },
+    { "type": "wm", "key": "{##7287fd}│  {##40a02b}󱂬 {##40a02b}wm" },
+    { "type": "de", "key": "{##7287fd}│  {##40a02b}󰧨 {##40a02b}de" },
+    { "type": "shell", "key": "{##7287fd}│  {##df8e1d}󰞷 {##df8e1d}shell" },
+    { "type": "terminal", "key": "{##7287fd}│  {##1e66f5} {##1e66f5}term" },
+    { "type": "custom", "key": " ", "format": "{##7287fd}╰─" },
+    { "type": "break" },
 
-    {
-      "type": "de",
-      "key": "{##fdcb6e}│  󰧨 DE      "
-    },
-    {
-      "type": "wm",
-      "key": "{##fdcb6e}│  󱂬 WM      "
-    },
-    {
-      "type": "packages",
-      "key": "{##fdcb6e}│   Packages"
-    },
+    { "type": "custom", "key": " ", "format": "{##7287fd}╭─" },
+    { "type": "cpu", "key": "{##7287fd}│  {##d20f39}󰻠 {##d20f39}cpu" },
+    { "type": "memory", "key": "{##7287fd}│  {##40a02b}󰍛 {##40a02b}memory", "percent": { "green": 99, "yellow": 100 }, "format": "{percentage-bar} {used} / {total}" },
+    { "type": "swap", "key": "{##7287fd}│  {##df8e1d}󰓡 {##df8e1d}swap", "separate": false, "percent": { "green": 99, "yellow": 100 }, "format": "{percentage-bar} {used} / {total}" },
+    { "type": "disk", "key": "{##7287fd}│  {##d20f39}󰋊 {##d20f39}disk", "folders": "/", "percent": { "green": 99, "yellow": 100 }, "format": "{size-percentage-bar} {size-used} / {size-total} - {filesystem}" },
+    { "type": "custom", "key": " ", "format": "{##7287fd}╰─" },
+    { "type": "break" },
 
-    {
-      "type": "shell",
-      "key": "{##fdcb6e}│  󰞷 Shell   "
-    },
-    {
-      "type": "terminal",
-      "key": "{##fdcb6e}│   Terminal"
-    },
-
-    {
-      "type": "custom",
-      "format": "{##fdcb6e}╰────────────────────────────────────────╯"
-    },
-
-    {
-      "type": "custom",
-      "format": "{##00b894}╭─────────────── Hardware ───────────────╮ "
-    },
-
-    {
-      "type": "command",
-      "key": "{##00b894}│  󰻠 CPU     ",
-      "text": "$HOME/dotfiles/script/cpu-info.sh"
-    },
-    {
-      "type": "gpu",
-      "key": "{##00b894}│  󰢮 GPU     "
-    },
-    {
-      "type": "command",
-      "key": "{##00b894}│  󰍛 Memory  ",
-      "text": "$HOME/dotfiles/script/memory-info.sh"
-    },
-    {
-      "type": "command",
-      "key": "{##00b894}│  󰍛 Cache   ",
-      "text": "$HOME/dotfiles/script/memory-info.sh cache"
-    },
-    {
-      "type": "swap",
-      "key": "{##00b894}│  󰾴 Swap    "
-    },
-    {
-      "type": "battery",
-      "key": "{##00b894}│  󰁹 Battery "
-    },
-    {
-      "type": "command",
-      "key": "{##00b894}│  󰋊 Disk    ",
-      "text": "df -B1 --output=used,size,pcent,fstype / | awk 'NR==2{printf \"%.1fGiB / %.1fGiB (%s) - %s\\n\", $1/1024/1024/1024, $2/1024/1024/1024, $3, $4}'"
-    },
-
-    {
-      "type": "custom",
-      "format": "{##00b894}╰────────────────────────────────────────╯"
-    },
-
-    {
-      "type": "colors",
-      "key": " ",
-      "symbol": "circle"
-    }
+    { "type": "colors", "key": " ", "symbol": "circle", "paddingLeft": 18 }
   ]
 }

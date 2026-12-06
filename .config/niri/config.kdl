@@ -68,7 +68,7 @@ prefer-no-csd
 screenshot-path "~/Desktop/ScreenShot_%Y-%m-%d_at_%H_%M_%S.png"
 
 overview {
-    zoom 0.4
+    zoom 0.5
     backdrop-color "#f1eee5"
 }
 
@@ -369,7 +369,11 @@ binds {
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86Favorites allow-when-locked=true { spawn "playerctl" "play-pause"; }
-    // horizontal scroll (match hypr Alt+J/K)
+    // --- key scroll (hypr-compatible Alt+H/J/K/L) ---
+    Alt+H repeat=true { spawn-sh "$HOME/dotfiles/script/scroll.sh left"; }
+    Alt+J repeat=true { spawn-sh "$HOME/dotfiles/script/scroll.sh down"; }
+    Alt+K repeat=true { spawn-sh "$HOME/dotfiles/script/scroll.sh up"; }
+    Alt+L repeat=true { spawn-sh "$HOME/dotfiles/script/scroll.sh right"; }
     Alt+P repeat=true { spawn "playerctl" "play-pause"; }
     Alt+Equal repeat=true { spawn-sh "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 3%+"; }
     Alt+Minus repeat=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%-"; }

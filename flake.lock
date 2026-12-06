@@ -20,6 +20,25 @@
         "type": "github"
       }
     },
+    "evil-helix": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1793216909,
+        "narHash": "sha256-1XIRAi0h4QA4JVjcdr9xoPI5bqY4daQ0ih2XzY/1QJ0=",
+        "owner": "usagi-flow",
+        "repo": "evil-helix",
+        "rev": "62f05ffc8d5cdb27e077a25695b4e209d568ca24",
+        "type": "github"
+      },
+      "original": {
+        "owner": "usagi-flow",
+        "repo": "evil-helix",
+        "type": "github"
+      }
+    },
     "flake-utils": {
       "inputs": {
         "systems": "systems"
@@ -79,14 +98,14 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay"
+        "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1795173314,
-        "narHash": "sha256-tiNf7Wy1KbrIUSDaXjOcxnpIN4zg9eQyXMC6gIEV0n4=",
+        "lastModified": 1796020228,
+        "narHash": "sha256-jdHB5/uvwrlDis0ER0b6EfqElXqwJUSOj9g1fdxUqGQ=",
         "owner": "helix-editor",
         "repo": "helix",
-        "rev": "1a3fdfda6dfdda4567af6093a6249bb2bb422fc6",
+        "rev": "ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4",
         "type": "github"
       },
       "original": {
@@ -100,7 +119,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay_3"
       },
       "locked": {
         "lastModified": 1791993401,
@@ -124,11 +143,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795748630,
-        "narHash": "sha256-J1iQ1QMnkFwZFXnlPt2t3Qx7TsGjw08/0L3QMqNt+Wg=",
+        "lastModified": 1796442876,
+        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "54f903fdaaf5d5720ed36706fe75332af69eb793",
+        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
         "type": "github"
       },
       "original": {
@@ -161,7 +180,7 @@
     "niri-float-sticky": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs_2"
       },
       "locked": {
         "lastModified": 1788698372,
@@ -183,7 +202,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_3"
+        "rust-overlay": "rust-overlay_4"
       },
       "locked": {
         "lastModified": 1774283661,
@@ -243,6 +262,22 @@
     },
     "nixpkgs": {
       "locked": {
+        "lastModified": 1740560979,
+        "narHash": "sha256-Vr3Qi346M+8CjedtbyUevIGDZW8LcA1fTG0ugPY/Hic=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "5135c59491985879812717f4c9fea69604e7f26f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
         "lastModified": 1757020766,
         "narHash": "sha256-PLoSjHRa2bUbi1x9HoXgTx2AiuzNXs54c8omhadyvp0=",
         "owner": "nixos",
@@ -257,7 +292,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_2": {
+    "nixpkgs_3": {
       "locked": {
         "lastModified": 1744536153,
         "narHash": "sha256-awS2zRgF4uTwrOKwwiJcByDzDOdo3Q1rPZbiHQg/N38=",
@@ -273,13 +308,13 @@
         "type": "github"
       }
     },
-    "nixpkgs_3": {
+    "nixpkgs_4": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -297,11 +332,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795786760,
-        "narHash": "sha256-gFxbcuEZmEepU1M/CHSyXtvkqNe9+MPt941BIZoP0Nc=",
+        "lastModified": 1796391027,
+        "narHash": "sha256-qX83i1RrmWvolvo25zpHC0LyeifKHUEi1YH1/r/Cmsw=",
         "owner": "charmbracelet",
         "repo": "nur",
-        "rev": "68424e75c94b15d4f3c2ea211b73213340be86f9",
+        "rev": "2ecb8bd7184e30fe08898297938fd4ceb3ce928a",
         "type": "github"
       },
       "original": {
@@ -313,6 +348,7 @@
     "root": {
       "inputs": {
         "denki-yoho": "denki-yoho",
+        "evil-helix": "evil-helix",
         "helix-git": "helix-git",
         "herdr": "herdr",
         "home-manager": "home-manager",
@@ -320,13 +356,34 @@
         "niri-scratchpad": "niri-scratchpad",
         "niri-window-hooks": "niri-window-hooks",
         "nix-hazkey": "nix-hazkey",
-        "nixpkgs": "nixpkgs_3",
+        "nixpkgs": "nixpkgs_4",
         "nur": "nur",
         "wlmstr": "wlmstr",
         "zathura-gui": "zathura-gui"
       }
     },
     "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "evil-helix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1740623427,
+        "narHash": "sha256-3SdPQrZoa4odlScFDUHd4CUPQ/R1gtH4Mq9u8CBiK8M=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "d342e8b5fd88421ff982f383c853f0fc78a847ab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
           "helix-git",
@@ -347,7 +404,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_2": {
+    "rust-overlay_3": {
       "inputs": {
         "nixpkgs": [
           "herdr",
@@ -368,9 +425,9 @@
         "type": "github"
       }
     },
-    "rust-overlay_3": {
+    "rust-overlay_4": {
       "inputs": {
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_3"
       },
       "locked": {
         "lastModified": 1772075164,

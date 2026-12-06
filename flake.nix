@@ -56,6 +56,9 @@
       url = "github:helix-editor/helix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # no nixpkgs.follows: evil-helix pins its own nixpkgs/rust-overlay
+    evil-helix.url = "github:usagi-flow/evil-helix";
   };
 
   outputs =
@@ -161,7 +164,7 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "hm-backup";
+            home-manager.backupFileExtension = "bak-hm";
             home-manager.extraSpecialArgs = {
               inherit inputs;
               userName = userNames.thinkpad;
@@ -199,7 +202,7 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "hm-backup";
+            home-manager.backupFileExtension = "bak-hm";
             home-manager.extraSpecialArgs = {
               inherit inputs;
               userName = userNames.desktop;

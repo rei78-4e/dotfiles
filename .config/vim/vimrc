@@ -22,6 +22,8 @@ set wildmode=noselect:lastused,full
 set path+=**
 nnoremap <C-p> :find<Space>
 
+set incsearch hlsearch
+
 inoremap jj <Esc>
 
 augroup cursor_reset

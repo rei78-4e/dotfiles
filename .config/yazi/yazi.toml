@@ -2,7 +2,7 @@
 radio = [3, 3, 4]
 sort_by = "mtime"
 linemode = "size"
-show_hidden = false
+show_hidden = true
 show_symlink = true
 sort_reverse = true
 enter = "enter"
@@ -11,9 +11,6 @@ sort_dir_first = false
 [[manager.prepend_rules]]
 name = ".git/"
 use = false
-
-[plugin]
-prepend_previewers = [{ url = "*.wav", run = "wav-transcribe" }]
 
 [opener]
 pdf = [
@@ -29,6 +26,8 @@ image = [
 
 html = [
   { run = "chromium %s", orphan = true, desc = "Chromium" },
+  { run = "vim %s", orphan = true, desc = "vim" },
+  { run = "zeditor %s", orphan = true, desc = "Zed" },
   { run = "firefox %s", orphan = true, desc = "Firefox" },
 ]
 

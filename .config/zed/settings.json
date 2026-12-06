@@ -44,6 +44,7 @@
 
   "ui_font_weight": 800.0,
   "ui_font_family": "Victor Mono",
+  "ui_font_fallbacks": ["PlemolJP"],
 
   "terminal": {
     "default_height": 599.0,

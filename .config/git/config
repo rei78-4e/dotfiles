@@ -44,3 +44,5 @@
 [gpg]
 	format = openpgp
 	program = gpg
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers

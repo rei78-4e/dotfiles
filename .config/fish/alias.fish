@@ -3,7 +3,6 @@
 # ╩ ╩ ╚═╝ ╚═╝ ╩╚═
 
 abbr -a copy wl-copy
-abbr -a fastfetch 'fastfetch --logo "$(shuf -n 1 -e ~/Pictures/ff_logos/*.png)"'
 abbr -a cdd 'cd $HOME/Develop'
 
 #  ╔╦╗ ╔═╗ ╔╦╗ ╦ ╦
@@ -128,7 +127,7 @@ abbr -a lg lazygit
 abbr -a z ziggity
 abbr -a rg 'rg --hidden'
 abbr -a y yazi
-abbr -a h 'hx .'
+abbr -a h 'ehx .'
 abbr -a mi mediainfo
 abbr -a n 'nvim .'
 abbr -a v 'vim .'

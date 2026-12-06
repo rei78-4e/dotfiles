@@ -119,6 +119,7 @@ in
 
   # ===== desktop base (entire system) =====
   services.desktopManager.gnome.enable = true;
+  services.desktopManager.plasma6.enable = true;
   services.displayManager.defaultSession = "niri";
   programs.ssh.askPassword = "${pkgs.seahorse}/libexec/seahorse/ssh-askpass";
   programs.niri.enable = true;

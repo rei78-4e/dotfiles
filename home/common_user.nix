@@ -21,6 +21,11 @@ let
   niri-scratchpad = inputs.niri-scratchpad.packages.${system}.default;
   niri-window-hooks = inputs.niri-window-hooks.packages.${system}.default;
   denki-yoho = inputs.denki-yoho.packages.${system}.default;
+  # evil-helix exposed as `ehx` so it doesn't collide with helix-git's `hx`
+  evil-helix-ehx = pkgs.runCommand "evil-helix-ehx" { } ''
+    mkdir -p $out/bin
+    ln -s ${inputs.evil-helix.packages.${system}.default}/bin/hx $out/bin/ehx
+  '';
   helix-git = inputs.helix-git.packages.${system}.helix.override {
     grammarOverlays = [
       (_final: prev: {
@@ -110,8 +115,9 @@ let
 
     # ===== Editor =====
     vim-full
-    neovim
-    helix-git
+    # neovim
+    # helix-git
+    evil-helix-ehx
     tree-sitter
     zed-editor
 
@@ -121,7 +127,7 @@ let
     fastfetch
     lazygit
     btop
-    htop
+    # htop
     wiremix
 
     # ===== Shell =====
@@ -210,8 +216,9 @@ let
     # The user service uses an absolute store path, but interactive commands
     # still need the package in the user profile.
     kitty
+    cool-retro-term
     spotify
-    google-chrome
+    # google-chrome
     zathura
     sioyek
     pinta
@@ -238,7 +245,7 @@ let
     zathura-gui
     chromium
     geeqie
-    digikam
+    # digikam
     prismlauncher
     niri-float-sticky
     niri-scratchpad

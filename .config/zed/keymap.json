@@ -19,7 +19,8 @@
     "bindings": {
       "ctrl-\\": "terminal_panel::Toggle",
       "ctrl-[": "agent::ToggleFocus",
-      "ctrl-]": "agent::Toggle"
+      "ctrl-]": "agent::Toggle",
+      "ctrl-c": "editor::ToggleBlockComments"
     }
   },
   {

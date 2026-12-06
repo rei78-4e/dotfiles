@@ -1,0 +1,4 @@
+inherits = "catppuccin_latte"
+
+"keyword" = { fg = "#8839ef", modifiers = ["italic"] }
+"function.macro" = { fg = "#8839ef", modifiers = ["italic"] }

@@ -73,7 +73,6 @@ in
   networking.hostName = "hexe";
   environment.etc."dotfiles-host".text = "thinkpad\n";
   networking.networkmanager.enable = true;
-  networking.networkmanager.dns = "none";
   networking.nameservers = [
     "1.1.1.1"
     "1.0.0.1"
