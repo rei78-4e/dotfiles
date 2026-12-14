@@ -339,22 +339,14 @@ in
   # hardware-configuration.nix.
   boot.resumeDevice = "/dev/mapper/luks-aa84cfc9-76d3-41a1-8448-307be3a028f5";
 
-  # Compressed swap lives in RAM (zram). zswap is not used: it intercepts
-  # pages destined for disk swap before they reach zram, so enabling both
-  # makes zram nearly unused. The disk swaps above stay as the overflow and as
-  # the hibernation target.
-  #
-  # Hibernation caveat: while the image is built the kernel shrinks memory by
-  # swapping pages out, and with zram as the highest-priority swap those pages
-  # stay in RAM, so image creation can fail with -ENOMEM under memory pressure
-  # (the reason zswap was used before). /swapfile with resume_offset is still
-  # the image destination, so hibernation itself remains wired up.
-  zramSwap = {
-    enable = true;
-    algorithm = "zstd";
-    memoryPercent = 50;
-    priority = 100;
-  };
+  # zram is disabled to make hibernation reliable. With zram as the
+  # highest-priority swap, the pages the kernel swaps out while building the
+  # hibernation image stay compressed in RAM, so free memory never grows
+  # enough for the amdgpu freeze path: hibernation then aborts with -ENOMEM or
+  # hangs with the machine left powered on (seen 2026-12-09 and 2026-12-10).
+  # Ordinary swap now goes to the LUKS swap partition and /swapfile, and the
+  # image still targets /swapfile via resume_offset.
+  zramSwap.enable = false;
 
   boot.kernelParams = [
     # Physical offset of /swapfile's first extent in pages (same unit as

@@ -10,11 +10,10 @@ import general_cmd_p
 
 # rofi を Esc で閉じれば general_cmd_p.pa が何も実行せず終了するため、
 # Cancel の項目は不要（["exit"] は実行ファイルではないので落ちていた）。
-#hyprctl dispatch 'hl.dsp.exit()'
 cmds = {
-    "󰗽 Logout": ["hyprctl", "dispatch", "hl.dsp.exit()"],
+    "󰗽 Logout": ["niri", "msg", "action", "quit", "--skip-confirmation"],
     "󰜉 Reboot": ["reboot"],
-    " Lock":   ["hyprlock"],
+    " Lock":   ["loginctl", "lock-session"],
 }
 
 general_cmd_p.pa(cmds)

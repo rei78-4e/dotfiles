@@ -71,17 +71,17 @@ C-n = ":new"
 # "V" = ["goto_line_start", "select_mode"]
 "C-e" = ":pipe-to tmux send-keys -t ! \"$(cat)\" Enter"
 
-# [keys.normal.g]
+[keys.normal.g]
 # g = "goto_file_start"
 # c = "toggle_comments"
-# t = "goto_next_buffer"
-# T = "goto_previous_buffer"
+t = "goto_next_buffer"
+T = "goto_previous_buffer"
 
 [keys.normal.Z]
 Z = ":wqa"
 
 [keys.select]
-y = [":pipe-to tmux load-buffder -", "yank"]
+# y = [":pipe-to tmux load-buffder -", "yank"]
 # G = "goto_file_end"
 
 [keys.insert]

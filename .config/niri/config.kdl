@@ -1,4 +1,4 @@
-// Hyprland-parity niri config (niri 26.04+)
+// niri config (niri 26.04+)
 // https://github.com/niri-wm/niri/wiki/Configuration:-Introduction
 
 spawn-sh-at-startup "dbus-update-activation-environment --systemd --all"
@@ -68,7 +68,7 @@ prefer-no-csd
 screenshot-path "~/Desktop/ScreenShot_%Y-%m-%d_at_%H_%M_%S.png"
 
 overview {
-    zoom 0.5
+    zoom 0.6
     backdrop-color "#f1eee5"
 }
 
@@ -120,8 +120,8 @@ layout {
     background-color "transparent"
 
     struts {
-        left 4
-        right 4
+        left 0
+        right 0
         top 0
         bottom 0
     }
@@ -295,6 +295,7 @@ binds {
     Super+Ctrl+F { fullscreen-window; }
     Super+O repeat=false { toggle-overview; }
     Super+Alt+Z repeat=false { spawn "wooz" "--zoom-in" "50%" "--mouse-track"; }
+    Super+Space { spawn-sh "$HOME/dotfiles/script/cmd_p.py"; }
     // --- focus ---
     Super+Left { focus-column-left; }
     Super+Right { focus-column-right; }
@@ -353,7 +354,9 @@ binds {
     Super+P repeat=false { screenshot-window; }
     Ctrl+Shift+S repeat=false { screenshot; }
     Super+Shift+P { screenshot-screen; }
-    XF86ScreenSaver { spawn-sh "loginctl lock-session"; }
+    // allow-when-locked lets this key respawn a locker if the previous one
+    // dies and leaves niri on its red "session still locked" screen.
+    XF86ScreenSaver allow-when-locked=true { spawn-sh "loginctl lock-session"; }
     // --- wallpapers ---
     Super+W { spawn-sh "if systemctl --user is-active -q noctalia.service; then noctalia msg wallpaper-next; else wlmstr next seq; fi"; }
     Super+Shift+W { spawn-sh "if systemctl --user is-active -q noctalia.service; then noctalia msg wallpaper-previous; else wlmstr next pre; fi"; }
@@ -369,7 +372,7 @@ binds {
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86Favorites allow-when-locked=true { spawn "playerctl" "play-pause"; }
-    // --- key scroll (hypr-compatible Alt+H/J/K/L) ---
+    // --- key scroll (Alt+H/J/K/L) ---
     Alt+H repeat=true { spawn-sh "$HOME/dotfiles/script/scroll.sh left"; }
     Alt+J repeat=true { spawn-sh "$HOME/dotfiles/script/scroll.sh down"; }
     Alt+K repeat=true { spawn-sh "$HOME/dotfiles/script/scroll.sh up"; }

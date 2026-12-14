@@ -1,3 +1,4 @@
+" Plugins
 let s:plug = expand('~/.config/vim/autoload/plug.vim')
 if empty(glob(s:plug))
   silent execute '!curl -fLo ' . s:plug . ' --create-dirs
@@ -5,11 +6,48 @@ if empty(glob(s:plug))
   autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
 endif
 
+call plug#begin('~/.local/share/vim/plugged')
+Plug 'junegunn/fzf.vim'
+Plug 'yegappan/lsp'
+Plug 'lifepillar/vim-mucomplete'
+Plug 'vimpostor/vim-lumen'
+Plug 'airblade/vim-gitgutter'
+Plug 'catppuccin/vim', { 'as': 'catppuccin', 'branch': 'main' }
+call plug#end()
+
+" visual config
+
 let &t_SI = "\e[6 q"
 let &t_SR = "\e[4 q"
 let &t_EI = "\e[2 q"
 
-let mapleader = " "
+augroup cursor_reset
+  autocmd!
+  autocmd VimEnter * call echoraw("\e[2 q")
+  autocmd VimLeave * call echoraw("\e[ q")
+augroup END
+
+set termguicolors
+
+" Apply a colorscheme without aborting startup when it is missing.
+function! s:ApplyScheme(name) abort
+  try
+    execute 'colorscheme' a:name
+  catch /^Vim\%((\a\+)\)\=:E185/
+    echohl WarningMsg
+    echomsg 'vimrc: colorscheme not found:' a:name
+    echohl None
+  endtry
+endfunction
+
+augroup AutoScheme
+  autocmd!
+  autocmd User LumenLight call s:ApplyScheme('serendipity-morning')
+  autocmd User LumenDark call s:ApplyScheme('catppuccin_macchiato')
+augroup END
+
+set background=light
+call s:ApplyScheme('serendipity-morning')
 
 set number
 set relativenumber
@@ -20,17 +58,19 @@ set wildmenu
 set wildoptions=fuzzy,pum
 set wildmode=noselect:lastused,full
 set path+=**
-nnoremap <C-p> :find<Space>
-
+set completeopt+=pathopt
+set showbreak=↳\
+set scrolloff=4
 set incsearch hlsearch
 
-inoremap jj <Esc>
+set tabstop=4
+set shiftwidth=4
+set softtabstop=4
 
-augroup cursor_reset
-  autocmd!
-  autocmd VimEnter * call echoraw("\e[2 q")
-  autocmd VimLeave * call echoraw("\e[ q")
-augroup END
+set list
+set listchars=tab:»\ ,trail:·,nbsp:␣
+
+" status line
 
 function! s:UpdateBranch() abort
   let l:dir = shellescape(expand('%:p:h'))
@@ -56,11 +96,46 @@ augroup statusline_color
   autocmd InsertLeave * highlight StatusLine ctermfg=Black ctermbg=Blue
 augroup END
 
-call plug#begin()
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
-Plug 'junegunn/fzf.vim'
-Plug 'yegappan/lsp'
-call plug#end()
+" git gutter
+
+" signcolumn=number would replace the line numbers with the signs, so keep a
+" separate column and colour the numbers through the signs' numhl instead.
+set signcolumn=yes
+let g:gitgutter_sign_added = '+'
+let g:gitgutter_sign_modified = '~'
+let g:gitgutter_sign_removed = '-'
+let g:gitgutter_sign_removed_first_line = '^'
+let g:gitgutter_sign_modified_removed = '~'
+let g:gitgutter_override_sign_column_highlight = 0
+
+" Colour the line numbers by git status as well as the signs.
+" The highlight groups are set in after/plugin/gitgutter.vim, because the
+" colorscheme is reloaded when vim-lumen fixes up 'background' during startup,
+" which resets the groups defined here.
+let g:gitgutter_highlight_linenrs = 1
+
+" fzf config
+
+
+command! -bang -nargs=? -complete=dir Files
+  \ call fzf#vim#files(<q-args>,
+  \ {'source': 'fd --type f --hidden --exclude .git'}, <bang>0)
+
+" key mapping
+
+let mapleader = " "
+
+nnoremap <C-p> :find<Space>
+
+
+inoremap jj <Esc>
+
+nnoremap <leader>f :Files<CR>
+nnoremap <leader>/ :Rg<CR>
+nnoremap <leader>b :Buffers<CR>
+nnoremap <leader>f :Files<CR>
+
+" supports
 
 augroup custom_filetypes
   autocmd!
@@ -69,7 +144,9 @@ augroup custom_filetypes
 augroup END
 
 let g:lsp_options = {
-      \ 'autoComplete': v:true,
+      \ 'autoComplete': v:false,
+      \ 'omniComplete': v:true,
+      \ 'omniCompleteAllowBare': v:true,
       \ 'autoHighlightDiags': v:true,
       \ 'completionMatcher': 'fuzzy',
       \ 'ignoreMissingServer': v:true,
@@ -78,7 +155,18 @@ let g:lsp_options = {
       \ 'showSignature': v:true,
       \ }
 
-" 言語(filetype) - LSP サーバー対応表 (PATH に存在するサーバーのみ自動登録)
+" mucomplete owns the popup and calls &omnifunc (LSP) first, then file paths,
+" then buffer keywords. It must not run alongside LSP autoComplete, hence
+" autoComplete is off above and the LSP completion is reached through omni.
+set completeopt+=menuone,noselect,popup
+set shortmess+=c
+let g:mucomplete#enable_auto_at_startup = 1
+let g:mucomplete#completion_delay = 0
+let g:mucomplete#chains = {
+      \ 'default': ['omni', 'path', 'keyn'],
+      \ }
+
+" lang (filetype) lsp server mapping table
 let s:lsp_catalog = [
       \ { 'name': 'clangd',        'filetype': ['c', 'cpp', 'objc', 'objcpp'],                                            'path': 'clangd',                    'args': ['--background-index'] },
       \ { 'name': 'rust-analyzer', 'filetype': ['rust'],                                                                  'path': 'rust-analyzer',             'args': [], 'syncInit': v:true },
@@ -110,6 +198,11 @@ let s:lsp_catalog = [
       \ ]
 
 let g:lsp_servers = filter(copy(s:lsp_catalog), {_, s -> executable(s.path)})
+
+" Do not call LspOptionsSet()/LspAddServer() here: vim-plug only puts the plugin
+" on 'runtimepath' during a normal startup, and Vim sources plugin/lsp.vim after
+" this file finishes. The plugin therefore reads these two variables itself when
+" it loads, which is the supported way to configure it from a vimrc.
 
 function! s:OnLspAttach() abort
   nnoremap <buffer> <silent> K          <Cmd>LspHover<CR>

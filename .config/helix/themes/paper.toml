@@ -1,5 +1,5 @@
 # Author: rei
-# Inspired by: PaperDesign.md (uncoated paper UI for waybar/hyprland/niri/swaync)
+# Inspired by: PaperDesign.md (uncoated paper UI for waybar/niri/swaync)
 #
 # - 紙面は透けない: すべての面は不透明
 # - rose (#d38ca0 / rose-deep) は active / focus / selected 専用

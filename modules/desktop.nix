@@ -20,7 +20,7 @@ let
 
     case "''${XDG_CURRENT_DESKTOP:-}" in
       niri)
-        exec ${pkgs.waybar}/bin/waybar -c "$BASE/config.niri.jsonc" -s "$BASE/style.css"
+        exec ${pkgs.waybar}/bin/waybar -c "$BASE/config.jsonc" -s "$BASE/style.css"
         ;;
       sway:wlroots)
         exec ${pkgs.waybar}/bin/waybar -c "$BASE/config.sway.jsonc" -s "$BASE/style.css"
@@ -75,18 +75,10 @@ let
       && ! /run/current-system/sw/bin/pw-dump \
         | /run/current-system/sw/bin/jq -e 'any(.[]; .info.props."media.class"=="Stream/Output/Audio" and .info.state=="running")' >/dev/null \
       && loginctl lock-session
-    if pidof niri >/dev/null; then
-      /run/current-system/sw/bin/niri msg action power-off-monitors
-    else
-      /run/current-system/sw/bin/hyprctl dispatch dpms off
-    fi
+    /run/current-system/sw/bin/niri msg action power-off-monitors
   '';
   swayidleMonitorsOn = pkgs.writeShellScript "swayidle-monitors-on" ''
-    if pidof niri >/dev/null; then
-      /run/current-system/sw/bin/niri msg action power-on-monitors
-    else
-      /run/current-system/sw/bin/hyprctl dispatch dpms on
-    fi
+    /run/current-system/sw/bin/niri msg action power-on-monitors
   '';
   # swayidle -w waits for every command, so a blocking hyprlock would stall
   # its event loop and replay queued Lock/PrepareForSleep events on unlock.
@@ -124,7 +116,7 @@ in
   programs.ssh.askPassword = "${pkgs.seahorse}/libexec/seahorse/ssh-askpass";
   programs.niri.enable = true;
 
-  # Use GNOME Keyring as Secret Service in GNOME and niri sessions.
+  # Use GNOME Keyring as Secret Service in GNOME, niri and Plasma sessions.
   home-manager.sharedModules = [
     {
       xdg.dataFile."dbus-1/services/org.freedesktop.secrets.service".text = ''
@@ -132,22 +124,44 @@ in
         Name=org.freedesktop.secrets
         Exec=${secretService}
       '';
-      xdg.configFile =
-        lib.genAttrs [ "autostart/gnome-keyring-secrets.desktop" "autostart/gnome-keyring-pkcs11.desktop" ]
-          (name: {
-            text = ''
-              [Desktop Entry]
-              Type=Application
-              Name=GNOME Keyring
-              Exec=/run/wrappers/bin/gnome-keyring-daemon --start --components=${
-                if lib.hasInfix "pkcs11" name then "pkcs11" else "secrets"
-              }
-              NoDisplay=true
-              X-GNOME-Autostart-Phase=PreDisplayServer
-              X-GNOME-AutoRestart=false
-              X-GNOME-Autostart-Notify=true
-            '';
-          });
+      xdg.configFile = lib.genAttrs
+        [ "autostart/gnome-keyring-secrets.desktop" "autostart/gnome-keyring-pkcs11.desktop" ]
+        (name: {
+          text = ''
+            [Desktop Entry]
+            Type=Application
+            Name=GNOME Keyring
+            Exec=/run/wrappers/bin/gnome-keyring-daemon --start --components=${
+              if lib.hasInfix "pkcs11" name then "pkcs11" else "secrets"
+            }
+            NoDisplay=true
+            X-GNOME-Autostart-Phase=PreDisplayServer
+            X-GNOME-AutoRestart=false
+            X-GNOME-Autostart-Notify=true
+          '';
+        }) // {
+        # KDE apps must use GNOME Keyring. kwalletd6 proxies the KWallet D-Bus
+        # API to the Secret Service, ksecretd (KDE's own store) must not claim
+        # org.freedesktop.secrets, otherwise the winner depends on login order.
+        "kwalletrc".text = ''
+          [Wallet]
+          Enabled=true
+          First Use=false
+
+          [KSecretD]
+          Enabled=false
+
+          [org.freedesktop.secrets]
+          apiEnabled=false
+        '';
+        # Sandboxed apps in a Plasma session would otherwise get KDE's Secret
+        # portal backend, which is backed by ksecretd.
+        "xdg-desktop-portal/kde-portals.conf".text = ''
+          [preferred]
+          default=kde
+          org.freedesktop.impl.portal.Secret=gnome-keyring;
+        '';
+      };
     }
   ];
   xdg.portal.config.niri."org.freedesktop.impl.portal.Secret" = lib.mkForce "gnome-keyring";
@@ -171,8 +185,18 @@ in
   };
 
   security.polkit.enable = true;
-  systemd.packages = [ pkgs.hyprpolkitagent ];
-  systemd.user.services.hyprpolkitagent.wantedBy = [ "graphical-session.target" ];
+  systemd.user.services.polkit-gnome-authentication-agent-1 = {
+    description = "polkit-gnome authentication agent";
+    unitConfig = {
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    serviceConfig = {
+      ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+      Restart = "on-failure";
+    };
+    wantedBy = [ "graphical-session.target" ];
+  };
   systemd.user.services = {
     udiskie = {
       description = "udiskie automount daemon";
@@ -332,6 +356,7 @@ in
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
       noto-fonts-color-emoji
+      biz-ud-gothic
       nerd-fonts.symbols-only
       (runCommand "harano-aji-fonts" { } ''
         mkdir -p "$out/share/fonts/opentype"
@@ -364,11 +389,7 @@ in
     waybar
     swaynotificationcenter
     rofi
-    hyprpaper
     swayidle
-    hyprpolkitagent
-    hyprpicker
-    hyprshot
     wl-clipboard
     kitty
     cliphist

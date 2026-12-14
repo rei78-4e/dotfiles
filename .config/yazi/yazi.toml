@@ -25,6 +25,7 @@ image = [
 ]
 
 html = [
+  { run = "ehx %s", orphan = true, deesc = "helix"},
   { run = "chromium %s", orphan = true, desc = "Chromium" },
   { run = "vim %s", orphan = true, desc = "vim" },
   { run = "zeditor %s", orphan = true, desc = "Zed" },

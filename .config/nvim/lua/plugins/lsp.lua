@@ -296,15 +296,7 @@ return {
       })
       vim.lsp.enable("prepoly")
 
-      local hyprlnad_bin = vim.fn.exepath("Hyprland")
-      local hypr_stubs = ""
-
-      if hyprlnad_bin ~= "" then
-        hypr_stubs = vim.fn.fnamemodify(hyprlnad_bin, ":h:h") .. "/share/hypr/stubs"
-      end
-
       local lib = { vim.env.VIMRUNTIME }
-      if vim.fn.isdirectory(hypr_stubs) == 1 then table.insert(lib, hypr_stubs) end
 
       vim.lsp.config("lua_ls", {
         settings = {

@@ -79,9 +79,8 @@ end
 set -gx GTK_IM_MODULE fcitx
 set -gx QT_IM_MODULE fcitx
 set -gx XMODIFIERS @im=fcitx
-set -gx HYPRSHOT_DIR "$HOME/Desktop/"
 
-set -gx EDITOR ehx
+set -gx EDITOR vim
 set -gx NPM_CONFIG_PREFIX $HOME/.npm-global
 set -gx BUN_INSTALL $HOME/.cache/.bun
 

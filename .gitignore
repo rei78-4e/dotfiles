@@ -1,71 +1,30 @@
 .DS_Store
 /.direnv/
+/.gem/
 vscode/
 .vscode/
 .api_keys
 **/lazy-lock.json
 auto-save-list/
-usr/.tmux/plugins/
 **/.env
-!usr/.config/tmux/plugins/tpm
-.config/helix/runtime/grammars/
-
-**/timers.target.wants/
-.config/helix/runtime
-
-# symlinks managed by systemctl enable (auto-generated)
-default.target.wants/
-sockets.target.wants/
-timers.target.wants/
-pipewire-session-manager.service
-pipewire.service.wants/
-
-./.config/hypr/visual.conf
-
-.config/jj/repos/
 
 /node_modules/
-/.config/hypr/visual.conf
 
 __pycache__/
 
 ### Fish ###
-fishd.*
-fish_history
-fish_variables
-config.local.fish
-.config/fish/functions/_pure_*
-.config/fish/conf.d/*pure.fish
-
 .config/fish/completions
 .config/fish/conf.d/*
-.config/fish/fishd.*
 .config/fish/functions/*
 !.config/fish/functions/fish_prompt.fish
-.config/fish/vars.fish
-.config/fish/local.fish
 .config/fish/fish_variables
 .config/fish/themes
-/lualatex-japanese-guide.md
+
 /.config/emacs/eln-cache/
-/.config/emacs/transient/history.el
-/.config/emacs/elpa/
-
-.config/herdr/herdr-client.log
-.config/herdr/herdr-client.sock
-.config/herdr/herdr-server.log
-.config/herdr/herdr.sock
-.config/herdr/release-notes.json
-
-.config/herdr/session.json
 .config/emacs/.org-id-locations
-/.config/emacs/tramp
 
 # Integration managed by herdr
 /.config/opencode/plugins/herdr-agent-state.js
-
-# One-off disk maintenance files
-/storage/
 
 # OBS: keep scene collections and recording profiles only
 /.config/obs-studio/*

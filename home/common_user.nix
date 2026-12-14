@@ -43,7 +43,25 @@ let
   passwordStoreFlag = "--password-store=gnome-libsecret";
   google-chrome = pkgs.google-chrome.override { commandLineArgs = passwordStoreFlag; };
   chromium = pkgs.chromium.override { commandLineArgs = passwordStoreFlag; };
-  discord = pkgs.discord.override { commandLineArgs = passwordStoreFlag; };
+  # Discord 1.0.171 resolves core modules only through build_info.json's
+  # localModulesRoot (see NixOS/nixpkgs#596428). The pinned nixpkgs predates
+  # that fix, so patch it in here until nixos-unstable includes it.
+  discord =
+    let
+      base = pkgs.discord.override { commandLineArgs = passwordStoreFlag; };
+      patchedUnwrapped = base.passthru.unwrappedDiscord.overrideAttrs (old: {
+        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.jq ];
+        postInstall = (old.postInstall or "") + ''
+          for app in $out/opt/*/; do
+            jq --arg root "''${app}modules" \
+              '. + { disableUpdater: true, localModulesRoot: $root }' \
+              "$app/resources/build_info.json" > build_info.json
+            install -m444 build_info.json "$app/resources/build_info.json"
+          done
+        '';
+      });
+    in
+    base.override { unwrappedDiscord = patchedUnwrapped; };
   slack = pkgs.slack.overrideAttrs (old: {
     postFixup = (old.postFixup or "") + ''
       wrapProgram $out/bin/slack --add-flags ${passwordStoreFlag}
@@ -110,6 +128,9 @@ let
     gh
     ghq
     difftastic
+
+    cowsay
+    fortune
 
     mosh
 
@@ -253,6 +274,7 @@ let
     denki-yoho
     gnome-calendar
     cmark-gfm
+    eww
   ];
 
   # Keep small daily tools that Fedora's enabled repositories do not provide.
@@ -472,6 +494,10 @@ in
       };
       "wlmstr" = {
         source = mkConfigLink "wlmstr";
+        recursive = false;
+      };
+      "eww" = {
+        source = mkConfigLink "eww";
         recursive = false;
       };
       "obs-studio" = {

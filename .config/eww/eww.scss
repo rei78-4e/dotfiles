@@ -1,0 +1,29 @@
+* { all: unset; }
+window { background: transparent; }
+
+.bar {
+  font-family: "Victor Mono";
+  font-weight: bold;
+  font-size: 16px;
+  color: rgba(255,255,255,0.85);
+  background: rgba(0,0,0,0.4);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.battery.low { color: #f66; }
+
+.bar { transition: opacity 150ms; }
+.bar.ghost { opacity: 0; }
+
+tooltip {
+  background: rgba(0,0,0,0.85);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+tooltip label {
+  color: rgba(255,255,255,0.9);
+  font-family: "Victor Mono";
+  font-size: 13px;
+}
+
+.sep { color: rgba(255,255,255,0.3); }

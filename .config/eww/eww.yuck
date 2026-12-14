@@ -1,0 +1,46 @@
+(defvar ghost false)
+
+(defpoll time :interval "10s" "date '+%b %d %a %H:%M'")
+
+(defpoll wifi :interval "10s"
+  "nmcli -t -f NAME,TYPE connection show --active | grep wireless | cut -d: -f1")
+
+(defpoll ssid :interval "10s"
+  "nmcli -t -f active,ssid dev wifi list --rescan no | grep '^yes' | cut -d: -f2")
+
+(defpoll denki :interval "30s"
+  :initial '{"text":"","tooltip":"","class":""}'
+  "denki-yoho")
+
+(deflisten ws :initial "1"
+  "niri msg --json event-stream | while read -r _; do
+     niri msg --json workspaces | jq -r '.[] | select(.is_focused) | (.name // .idx)'
+   done")
+
+(defwidget battery []
+  (label :class "battery ${EWW_BATTERY.BAT0.capacity < 20 ? 'low' : ''}"
+         :text "${EWW_BATTERY.BAT0.status == 'Charging' ? '⚡' : ''}${EWW_BATTERY.BAT0.capacity}%"
+         :tooltip "${denki.tooltip}"))
+
+(defwidget sep []
+  (label :class "sep" :text "|"))
+
+(defwindow clock
+  :monitor 0
+  :geometry (geometry :x "2px" :y "6px" :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (eventbox
+    :onhover "eww update ghost=true"
+    :onhoverlost "eww update ghost=false"
+    (box :class "bar ${ghost ? 'ghost' : ''}" :space-evenly false :spacing 2
+      (label :class "wifi"
+             :text "${wifi == '' ? 'offline' : wifi}"
+             :tooltip "SSID: ${ssid}")
+      (sep)
+      (label :class "ws" :text "[${ws}]")
+      (sep)
+      (battery)
+      (sep)
+      (label :class "clock" :text time))))

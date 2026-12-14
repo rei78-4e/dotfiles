@@ -1,2 +1,4 @@
 - DO NOT REBUILD NIXOS while DEBUGGING NIX CONFIGURATION !!!
 - DO NOT HARDCODE HOME DIR. USE $HOME or ~
+- if i ask about installed tools, you read config files in dotfiles.
+- if i said "vim" this is "Vim" not "Neovim".

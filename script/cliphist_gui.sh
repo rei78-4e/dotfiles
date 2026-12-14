@@ -11,7 +11,7 @@ else
   selected="$(cliphist list | rofi -dmenu -p ' ')" || exit 0
   [[ -n "$selected" ]] || exit 0
 
-  sleep 0.1
+  # sleep 0.1
   printf '%s\n' "$selected" | cliphist decode | wl-copy
 
 fi

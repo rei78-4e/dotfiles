@@ -1,6 +1,6 @@
 # Uncoated Paper Design Manual
 
-このメモは、Waybar / Hyprland / niri / SwayNC を「静的で落ち着いた、非塗工紙の UI」に寄せるためのデザイン規約です。
+このメモは、Waybar / niri / SwayNC を「静的で落ち着いた、非塗工紙の UI」に寄せるためのデザイン規約です。
 
 以前の neon pipeline 風の見た目から、発光・透過・角丸・強い影を抜き、紙面に印刷された罫線と文字だけで状態を読める方向に揃えます。
 
@@ -28,16 +28,14 @@
 | rose-wash | `#ead2d9` | hover / soft selected background |
 | warning | `#a84435` | critical battery / temperature / urgent |
 
-透明度付きカラーは避けます。Hyprland / niri の border も `rgba(...)` ではなく `rgb(...)` または `#rrggbb` を使います。
+透明度付きカラーは避けます。niri の border も `rgba(...)` ではなく `rgb(...)` または `#rrggbb` を使います。
 
 ## Waybar
 
 対象ファイル:
 
 - `.config/waybar/style.css`
-- `.config/waybar/config.hypr.jsonc`
-- `.config/waybar/config.niri.jsonc`
-- `.config/waybar/scripts/hypr-ws-windows.sh`
+- `.config/waybar/config.jsonc`
 - `.config/waybar/scripts/niri-ws-windows.sh`
 
 Waybar は「細い紙の帯」として扱います。
@@ -58,51 +56,13 @@ Waybar で避けるもの:
 - hover 時の濃い塗り
 - 残った button border や GTK の shadow
 
-## Hyprland
-
-対象ファイル:
-
-- `.config/hypr/config/options.lua`
-
-Hyprland は Waybar と同じ「紙面上の罫線」として window border を扱います。
-
-推奨値:
-
-```lua
-general = {
-  col = {
-    active_border = "rgb(d38ca0)",
-    inactive_border = "rgb(989286)",
-  },
-}
-
-decoration = {
-  rounding = 0,
-  active_opacity = 1.0,
-  inactive_opacity = 1.0,
-  fullscreen_opacity = 1.0,
-  blur = {
-    enabled = false,
-  },
-  shadow = {
-    enabled = false,
-  },
-}
-```
-
-注意:
-
-- active border に赤や橙寄りの色を使うと警告に見えるので避ける。
-- inactive border は透明にしない。紙の上で「薄い罫線」として見える不透明色にする。
-- opacity で奥行きを作らない。紙の UI では透け方が不自然になる。
-
 ## niri
 
 対象ファイル:
 
 - `.config/niri/config.kdl`
 
-niri も Hyprland と同じ visual rule に合わせます。
+niri の border も Waybar と同じ visual rule に合わせます。
 
 推奨値:
 
@@ -174,5 +134,5 @@ gnome-shell そのもので、テーマを差し替える口が `extraCss` の�
 - active / selected は `rose`、warning / critical は `warning` に分かれている。
 - 黒ベタ背景を使っていない。
 - state は色数を増やさず、文字色・太字・細い罫線で示している。
-- Waybar / Hyprland / niri / SwayNC の focus 色が同じ `rose` 系に揃っている。
+- Waybar / niri / SwayNC の focus 色が同じ `rose` 系に揃っている。
 
