@@ -45,8 +45,9 @@ __pycache__/
 .config/emacs/org-typst-inline/
 .config/emacs/projects.eld
 .config/emacs/tramp
+.config/emacs/tree-sitter
+.config/emacs/url/
 .config/git/local
 
 # tmux local overrides live next to tmux.conf (dir is symlinked from $HOME)
 .config/tmux/local.conf
-/.config/emacs/tree-sitter

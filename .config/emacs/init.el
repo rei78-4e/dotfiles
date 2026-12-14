@@ -764,7 +764,7 @@ soon as an emacsclient GUI frame is created."
                     :file-handler t
                     :transform (consult--async-map
                                 (lambda (x) (string-remove-prefix "./" x))))))
-      (find-file
+      (find-file-other-tab
        (consult--read async
                       :prompt prompt
                       :sort nil
@@ -781,17 +781,39 @@ soon as an emacsclient GUI frame is created."
                                      (consult--async-refresh 0.05))))))))
 
 (defun rei78/ghq-open-repository ()
-  "Select a ghq repository with completion and open its root directory."
+  "Select a ghq repository with fzf and open it as a project."
   (interactive)
-  (unless (executable-find "ghq")
-    (user-error "ghq is not available"))
-  (let* ((root (car (process-lines "ghq" "root")))
-         (repositories (process-lines "ghq" "list"))
-         (repository
-          (if repositories
-              (completing-read "Repository: " repositories nil t)
-            (user-error "No ghq repositories found"))))
-    (find-file (expand-file-name repository root))))
+  (require 'consult)
+  (unless (and (executable-find "ghq") (executable-find "fzf"))
+    (user-error "ghq and fzf are required"))
+  (let* ((builder
+          (lambda (input)
+            (if (string-blank-p input)
+                (list "ghq" "list" "--full-path")
+              (list "sh" "-c"
+                    "ghq list --full-path | fzf --filter=\"$1\""
+                    "ghq-fzf" input))))
+         (async
+          (consult--process-collection
+              builder
+            :min-input 0
+            :throttle 0.1
+            :debounce 0.1
+            :transform (consult--async-map #'abbreviate-file-name)))
+         (candidate
+          (consult--read async
+                         :prompt "Repository: "
+                         :sort nil
+                         :require-match t
+                         :category 'file
+                         :state (consult--state-with-return
+                                 (consult--file-preview) #'ignore)))
+         (dir (and candidate (expand-file-name candidate))))
+    (when dir
+      (let ((default-directory (file-name-directory dir)))
+        (when-let* ((pr (project-current nil dir)))
+          (project-remember-project pr)))
+      (find-file dir))))
 
 (global-set-key (kbd "C-c g") #'rei78/ghq-open-repository)
 
@@ -1328,6 +1350,16 @@ identifiers."
       (kbd "h") #'dired-up-directory
       (kbd "^") #'dired-up-directory
       (kbd "q") #'quit-window)))
+
+(use-package eww
+  :ensure nil
+  :config
+  (with-eval-after-load 'evil
+    (dolist (mode '(eww-mode
+                    eww-history-mode
+                    eww-bookmark-mode
+                    eww-buffers-mode))
+      (evil-set-initial-state mode 'emacs))))
 
 ;;; Final local customizations
 
