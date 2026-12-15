@@ -5,10 +5,10 @@ window { background: transparent; }
   font-family: "Victor Mono";
   font-weight: bold;
   font-size: 16px;
-  color: rgba(255,255,255,0.85);
-  background: rgba(0,0,0,0.4);
+  color: rgba(255, 240, 255, 0.95);
+  background: rgba(180, 120, 240, 0.6);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .battery.low { color: #f66; }
 

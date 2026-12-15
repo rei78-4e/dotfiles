@@ -1,12 +1,9 @@
 (defvar ghost false)
 
+(defwidget sep []
+  (label :class "sep" :text "|"))
+
 (defpoll time :interval "10s" "date '+%b %d %a %H:%M'")
-
-(defpoll wifi :interval "10s"
-  "nmcli -t -f NAME,TYPE connection show --active | grep wireless | cut -d: -f1")
-
-(defpoll ssid :interval "10s"
-  "nmcli -t -f active,ssid dev wifi list --rescan no | grep '^yes' | cut -d: -f2")
 
 (defpoll denki :interval "30s"
   :initial '{"text":"","tooltip":"","class":""}'
@@ -22,12 +19,31 @@
          :text "${EWW_BATTERY.BAT0.status == 'Charging' ? '⚡' : ''}${EWW_BATTERY.BAT0.capacity}%"
          :tooltip "${denki.tooltip}"))
 
-(defwidget sep []
-  (label :class "sep" :text "|"))
+(defpoll wifi :interval "10s"
+  "nmcli -t -f NAME,TYPE connection show --active | grep wireless | cut -d: -f1")
 
-(defwindow clock
-  :monitor 0
-  :geometry (geometry :x "2px" :y "6px" :anchor "top right")
+(defpoll ssid :interval "10s"
+  "nmcli -t -f active,ssid dev wifi list --rescan no | grep '^yes' | cut -d: -f2")
+
+(deflisten volume :initial "?"
+  "{ echo; pactl subscribe | grep --line-buffered -E 'on (sink|server) '; } | while read -r _; do
+     wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{ print ($3 == \"[MUTED]\") ? \"mute\" : int($2 * 100 + 0.5) \"%\" }'
+   done")
+
+(defwidget volume []
+  (eventbox
+    :onclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    :onscroll "[ {} = up ] && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+  (label :class "volume ${volume == 'mute' ? 'muted' : ''}"
+         :text "${volume == 'mute' ? '×' : '♪'}${volume == 'mute' ? '' : volume}")))
+
+(defwidget mem []
+  (label :text "${round(EWW_RAM.used_mem_perc, 0)}%"))
+
+(defwindow clock [monitor]
+  :monitor monitor
+  :namespace "eww-clock"
+  :geometry (geometry :x "0px" :y "0px" :anchor "top right")
   :stacking "overlay"
   :exclusive false
   :focusable false
@@ -35,12 +51,16 @@
     :onhover "eww update ghost=true"
     :onhoverlost "eww update ghost=false"
     (box :class "bar ${ghost ? 'ghost' : ''}" :space-evenly false :spacing 2
+      (mem)
+      (sep)
+      (volume)
+      (sep)
       (label :class "wifi"
              :text "${wifi == '' ? 'offline' : wifi}"
              :tooltip "SSID: ${ssid}")
       (sep)
-      (label :class "ws" :text "[${ws}]")
-      (sep)
+      ;; (label :class "ws" :text "[${ws}]")
+      ;; (sep)
       (battery)
       (sep)
       (label :class "clock" :text time))))
