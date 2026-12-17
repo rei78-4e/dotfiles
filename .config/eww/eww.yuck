@@ -9,14 +9,9 @@
   :initial '{"text":"","tooltip":"","class":""}'
   "denki-yoho")
 
-(deflisten ws :initial "1"
-  "niri msg --json event-stream | while read -r _; do
-     niri msg --json workspaces | jq -r '.[] | select(.is_focused) | (.name // .idx)'
-   done")
-
 (defwidget battery []
   (label :class "battery ${EWW_BATTERY.BAT0.capacity < 20 ? 'low' : ''}"
-         :text "${EWW_BATTERY.BAT0.status == 'Charging' ? '⚡' : ''}${EWW_BATTERY.BAT0.capacity}%"
+         :text "${EWW_BATTERY.BAT0.capacity}${EWW_BATTERY.BAT0.status == 'Charging' ? '󰂄' : '󰁿'}"
          :tooltip "${denki.tooltip}"))
 
 (defpoll wifi :interval "10s"
@@ -27,7 +22,7 @@
 
 (deflisten volume :initial "?"
   "{ echo; pactl subscribe | grep --line-buffered -E 'on (sink|server) '; } | while read -r _; do
-     wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{ print ($3 == \"[MUTED]\") ? \"mute\" : int($2 * 100 + 0.5) \"%\" }'
+     wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{ print ($3 == \"[MUTED]\") ? \"mute\" : int($2 * 100 + 0.5) \"\" }'
    done")
 
 (defwidget volume []
@@ -35,15 +30,15 @@
     :onclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     :onscroll "[ {} = up ] && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
   (label :class "volume ${volume == 'mute' ? 'muted' : ''}"
-         :text "${volume == 'mute' ? '×' : '♪'}${volume == 'mute' ? '' : volume}")))
+         :text "${volume == 'mute' ? '' : volume}")))
 
 (defwidget mem []
-  (label :text "${round(EWW_RAM.used_mem_perc, 0)}%"))
+  (label :text "${round(EWW_RAM.used_mem_perc, 0)}"))
 
 (defwindow clock [monitor]
   :monitor monitor
   :namespace "eww-clock"
-  :geometry (geometry :x "0px" :y "0px" :anchor "top right")
+  :geometry (geometry :x "0px" :y "0px" :anchor "bottom left")
   :stacking "overlay"
   :exclusive false
   :focusable false
@@ -51,16 +46,32 @@
     :onhover "eww update ghost=true"
     :onhoverlost "eww update ghost=false"
     (box :class "bar ${ghost ? 'ghost' : ''}" :space-evenly false :spacing 2
+      (label :class "clock" :text time)
+      (sep)
       (mem)
+      (sep)
+      (battery)
       (sep)
       (volume)
       (sep)
       (label :class "wifi"
              :text "${wifi == '' ? 'offline' : wifi}"
-             :tooltip "SSID: ${ssid}")
-      (sep)
-      ;; (label :class "ws" :text "[${ws}]")
-      ;; (sep)
-      (battery)
-      (sep)
-      (label :class "clock" :text time))))
+             :tooltip "SSID: ${ssid}"))))
+
+(deflisten ws :initial "1"
+  "niri msg --json event-stream | while read -r _; do
+     niri msg --json workspaces | jq -r '.[] | select(.is_focused) | (.name // .idx)'
+   done")
+
+(defwindow ws-show [monitor]
+  :monitor monitor
+  :namespace "eww-niri-ws"
+  :geometry (geometry :x "0px" :y "0px" :anchor "top left")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (eventbox
+    :onhover "eww update ghost=true"
+    :onhoverlost "eww update ghost=false"
+    (box :class "bar ${ghost ? 'ghost' : ''}" :space-evenly false :spacing 2
+      (label :class "ws" :text ws))))

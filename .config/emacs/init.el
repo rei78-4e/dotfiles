@@ -951,6 +951,8 @@ identifiers."
          (js-mode . eglot-ensure)
          (json-mode . eglot-ensure)
          (css-mode . eglot-ensure)
+         (html-mode . eglot-ensure)
+         (html-ts-mode . eglot-ensure)
          (clojure-mode . rei78/clojure-eglot-ensure))
   :config
   (dolist (entry
@@ -963,12 +965,13 @@ identifiers."
              ((python-mode python-ts-mode) . ("basedpyright-langserver" "--stdio"))
              ((c-mode c++-mode c-ts-mode c++-ts-mode) . ("clangd"))
              ((js-mode js-ts-mode json-mode json-ts-mode css-mode css-ts-mode
-                       typescript-ts-mode tsx-ts-mode) . ("biome" "lsp-proxy"))))
+                       typescript-ts-mode tsx-ts-mode) . ("biome" "lsp-proxy"))
+             ((html-mode html-ts-mode) . ("superhtml" "lsp"))))
     (add-to-list 'eglot-server-programs entry)))
 
 (with-eval-after-load 'general
   (rei78/leader
-    "a" '(eglot-code-actions :which-key "code action")
+    "a" '(rei78/eglot-code-actions-maybe :which-key "code action")
     "l" '(:ignore t :which-key "language")
     "ld" '(xref-find-definitions :which-key "definition")
     "lr" '(eglot-rename :which-key "rename")
@@ -1356,183 +1359,183 @@ identifiers."
 
 (defun rei78/eww-scroll-down ()
   (interactive)
-  (scroll-up-command 4)
+  (scroll-up-command 4))
 
-  (defun rei78/eww-scroll-up ()
-    (interactive)
-    (scroll-down-command 4)
+(defun rei78/eww-scroll-up ()
+  (interactive)
+  (scroll-down-command 4))
 
-    (use-package eww
-      :ensure nil
-      :bind (:map eww-mode-map
-                  ("SPC" . rei78/eww-scroll-down)
-                  ("DEL" . rei78/eww-scroll-up)))
-    :config
-    (with-eval-after-load 'evil
-      (dolist (mode '(eww-mode
-                      eww-history-mode
-                      eww-bookmark-mode
-                      eww-buffers-mode))
-        (evil-set-initial-state mode 'emacs))))
+(use-package eww
+  :ensure nil
+  :bind (:map eww-mode-map
+              ("SPC" . rei78/eww-scroll-down)
+              ("DEL" . rei78/eww-scroll-up))
+  :config
+  (with-eval-after-load 'evil
+    (dolist (mode '(eww-mode
+                    eww-history-mode
+                    eww-bookmark-mode
+                    eww-buffers-mode))
+      (evil-set-initial-state mode 'emacs))))
 
 ;;; Final local customizations
 
-  (when (file-exists-p custom-file)
-    (load custom-file nil t))
+(when (file-exists-p custom-file)
+  (load custom-file nil t))
 
 ;;; capture
 
-  (require 'org)
-  (require 'org-id)
-  (require 'vc-git)
+(require 'org)
+(require 'org-id)
+(require 'vc-git)
 
-  (setq org-default-notes-file "~/org/inbox.org")
-  (setq org-agenda-files
-        (when (file-directory-p org-directory)
-          (directory-files-recursively org-directory "\\.org$")))
-  (setq org-todo-keywords
-        '((sequence "TODO(t)" "WAIT(w)" "|" "NOTING(n)" "DONE(d)" "CANCELLED(c)")))
+(setq org-default-notes-file "~/org/inbox.org")
+(setq org-agenda-files
+      (when (file-directory-p org-directory)
+        (directory-files-recursively org-directory "\\.org$")))
+(setq org-todo-keywords
+      '((sequence "TODO(t)" "WAIT(w)" "|" "NOTING(n)" "DONE(d)" "CANCELLED(c)")))
 
-  (defvar rei78/org-inbox-file (expand-file-name "inbox.org" org-directory)
-    "The temporary Org inbox file.")
+(defvar rei78/org-inbox-file (expand-file-name "inbox.org" org-directory)
+  "The temporary Org inbox file.")
 
-  (defvar rei78/org-notes-file (expand-file-name "notes.org" org-directory)
-    "The permanent Org notes file.")
+(defvar rei78/org-notes-file (expand-file-name "notes.org" org-directory)
+  "The permanent Org notes file.")
 
-  (defun rei78/org-inbox-subtree-to-notes ()
-    "Move the Inbox subtree at point into notes.org as a level-one entry.
+(defun rei78/org-inbox-subtree-to-notes ()
+  "Move the Inbox subtree at point into notes.org as a level-one entry.
 
 The source subtree is replaced with an ID link.  The destination root heading
 is always level one; its former TODO state, priority, and tags are omitted.
 Child headings keep their relative depth."
-    (interactive)
-    (unless (derived-mode-p 'org-mode)
-      (user-error "This command is only available in Org buffers"))
-    (unless (and buffer-file-name
-                 (file-equal-p buffer-file-name rei78/org-inbox-file))
-      (user-error "This command only moves headings from %s" rei78/org-inbox-file))
-    (org-back-to-heading t)
-    (let* ((source-buffer (current-buffer))
-           (title (org-get-heading t t t t))
-           (id (org-id-get-create))
-           (level (org-outline-level))
-           (begin (point))
-           (end (save-excursion (org-end-of-subtree t t)))
-           (subtree (buffer-substring-no-properties begin end))
-           (first-newline (or (string-match "\n" subtree) (length subtree)))
-           (body (substring subtree first-newline))
-           (notes-subtree
-            (concat
-             "* " title
-             (replace-regexp-in-string
-              "^\\(\\*+\\) "
-              (lambda (heading)
-                (let ((stars (car (split-string heading " "))))
-                  (concat (make-string (max 1 (1+ (- (length stars) level))) ?*) " ")))
-              body)))
-           (link (format "[[id:%s][%s]]" id title)))
-      (with-current-buffer (find-file-noselect rei78/org-notes-file)
-        (goto-char (point-max))
-        (unless (bolp) (insert "\n"))
-        (unless (bobp) (insert "\n"))
-        (insert notes-subtree)
-        (unless (bolp) (insert "\n"))
-        (save-buffer))
-      (org-id-add-location id rei78/org-notes-file)
-      (with-current-buffer source-buffer
-        (save-excursion
-          (goto-char begin)
-          (delete-region begin end)
-          (insert (make-string level ?*) " " link "\n"))
-        (save-buffer))
-      (message "Moved \"%s\" to notes.org" title)))
+  (interactive)
+  (unless (derived-mode-p 'org-mode)
+    (user-error "This command is only available in Org buffers"))
+  (unless (and buffer-file-name
+               (file-equal-p buffer-file-name rei78/org-inbox-file))
+    (user-error "This command only moves headings from %s" rei78/org-inbox-file))
+  (org-back-to-heading t)
+  (let* ((source-buffer (current-buffer))
+         (title (org-get-heading t t t t))
+         (id (org-id-get-create))
+         (level (org-outline-level))
+         (begin (point))
+         (end (save-excursion (org-end-of-subtree t t)))
+         (subtree (buffer-substring-no-properties begin end))
+         (first-newline (or (string-match "\n" subtree) (length subtree)))
+         (body (substring subtree first-newline))
+         (notes-subtree
+          (concat
+           "* " title
+           (replace-regexp-in-string
+            "^\\(\\*+\\) "
+            (lambda (heading)
+              (let ((stars (car (split-string heading " "))))
+                (concat (make-string (max 1 (1+ (- (length stars) level))) ?*) " ")))
+            body)))
+         (link (format "[[id:%s][%s]]" id title)))
+    (with-current-buffer (find-file-noselect rei78/org-notes-file)
+      (goto-char (point-max))
+      (unless (bolp) (insert "\n"))
+      (unless (bobp) (insert "\n"))
+      (insert notes-subtree)
+      (unless (bolp) (insert "\n"))
+      (save-buffer))
+    (org-id-add-location id rei78/org-notes-file)
+    (with-current-buffer source-buffer
+      (save-excursion
+        (goto-char begin)
+        (delete-region begin end)
+        (insert (make-string level ?*) " " link "\n"))
+      (save-buffer))
+    (message "Moved \"%s\" to notes.org" title)))
 
-  (define-key org-mode-map (kbd "C-c C-x n") #'rei78/org-inbox-subtree-to-notes)
+(define-key org-mode-map (kbd "C-c C-x n") #'rei78/org-inbox-subtree-to-notes)
 
-  (defvar rei78/org-capture-git-queue nil
-    "Capture files waiting to be committed as (REPOSITORY . FILE) pairs.")
+(defvar rei78/org-capture-git-queue nil
+  "Capture files waiting to be committed as (REPOSITORY . FILE) pairs.")
 
-  (defvar rei78/org-capture-git-process nil
-    "The Git process currently handling an Org capture commit.")
+(defvar rei78/org-capture-git-process nil
+  "The Git process currently handling an Org capture commit.")
 
-  (defun rei78/org-capture-git-start (repository file step command)
-    "Run Git COMMAND asynchronously for FILE in REPOSITORY at STEP."
-    (let ((default-directory repository)
-          (process-environment (cons "GIT_TERMINAL_PROMPT=0" process-environment)))
-      (setq rei78/org-capture-git-process
-            (make-process
-             :name "org-capture-git"
-             :buffer (get-buffer-create " *org-capture-git*")
-             :command command
-             :noquery t
-             :sentinel #'rei78/org-capture-git-sentinel))
-      (process-put rei78/org-capture-git-process 'repository repository)
-      (process-put rei78/org-capture-git-process 'file file)
-      (process-put rei78/org-capture-git-process 'step step)))
+(defun rei78/org-capture-git-start (repository file step command)
+  "Run Git COMMAND asynchronously for FILE in REPOSITORY at STEP."
+  (let ((default-directory repository)
+        (process-environment (cons "GIT_TERMINAL_PROMPT=0" process-environment)))
+    (setq rei78/org-capture-git-process
+          (make-process
+           :name "org-capture-git"
+           :buffer (get-buffer-create " *org-capture-git*")
+           :command command
+           :noquery t
+           :sentinel #'rei78/org-capture-git-sentinel))
+    (process-put rei78/org-capture-git-process 'repository repository)
+    (process-put rei78/org-capture-git-process 'file file)
+    (process-put rei78/org-capture-git-process 'step step)))
 
-  (defun rei78/org-capture-git-run-next ()
-    "Start the next queued capture commit, if any."
-    (unless (process-live-p rei78/org-capture-git-process)
-      (when-let* ((entry (pop rei78/org-capture-git-queue))
-                  (repository (car entry))
-                  (file (cdr entry)))
+(defun rei78/org-capture-git-run-next ()
+  "Start the next queued capture commit, if any."
+  (unless (process-live-p rei78/org-capture-git-process)
+    (when-let* ((entry (pop rei78/org-capture-git-queue))
+                (repository (car entry))
+                (file (cdr entry)))
+      (rei78/org-capture-git-start
+       repository file 'add (list "git" "add" "--" file)))))
+
+(defun rei78/org-capture-git-sentinel (process _event)
+  "Continue PROCESS's asynchronous add, check, and commit sequence."
+  (when (memq (process-status process) '(exit signal))
+    (let ((repository (process-get process 'repository))
+          (file (process-get process 'file))
+          (step (process-get process 'step))
+          (status (process-exit-status process)))
+      (setq rei78/org-capture-git-process nil)
+      (cond
+       ((not (zerop status))
+        ;; `git diff --quiet' uses status 1 to report staged changes.
+        (if (and (eq step 'diff) (= status 1))
+            (rei78/org-capture-git-start
+             repository file 'commit
+             (list "git" "commit" "-m"
+                   (format "org capture: %s" (format-time-string "%F %R"))
+                   "--" file))
+          (message "Org capture Git %s failed for %s (exit %d)"
+                   step file status)
+          (rei78/org-capture-git-run-next)))
+       ((eq step 'add)
         (rei78/org-capture-git-start
-         repository file 'add (list "git" "add" "--" file)))))
+         repository file 'diff (list "git" "diff" "--cached" "--quiet" "--" file)))
+       ((eq step 'diff)
+        (message "Org capture: no Git changes to commit for %s" file)
+        (rei78/org-capture-git-run-next))
+       ((eq step 'commit)
+        (message "Org capture committed %s" file)
+        (rei78/org-capture-git-run-next))))))
 
-  (defun rei78/org-capture-git-sentinel (process _event)
-    "Continue PROCESS's asynchronous add, check, and commit sequence."
-    (when (memq (process-status process) '(exit signal))
-      (let ((repository (process-get process 'repository))
-            (file (process-get process 'file))
-            (step (process-get process 'step))
-            (status (process-exit-status process)))
-        (setq rei78/org-capture-git-process nil)
-        (cond
-         ((not (zerop status))
-          ;; `git diff --quiet' uses status 1 to report staged changes.
-          (if (and (eq step 'diff) (= status 1))
-              (rei78/org-capture-git-start
-               repository file 'commit
-               (list "git" "commit" "-m"
-                     (format "org capture: %s" (format-time-string "%F %R"))
-                     "--" file))
-            (message "Org capture Git %s failed for %s (exit %d)"
-                     step file status)
-            (rei78/org-capture-git-run-next)))
-         ((eq step 'add)
-          (rei78/org-capture-git-start
-           repository file 'diff (list "git" "diff" "--cached" "--quiet" "--" file)))
-         ((eq step 'diff)
-          (message "Org capture: no Git changes to commit for %s" file)
-          (rei78/org-capture-git-run-next))
-         ((eq step 'commit)
-          (message "Org capture committed %s" file)
-          (rei78/org-capture-git-run-next))))))
+(defun rei78/org-capture-queue-git-commit ()
+  "Asynchronously commit the file written by a finalized Org capture."
+  (unless org-note-abort
+    (when-let* ((file (buffer-file-name (org-capture-get :buffer)))
+                (repository (vjc-git-root file)))
+      (let ((entry (cons repository (file-relative-name file repository))))
+        (unless (member entry rei78/org-capture-git-queue)
+          (push entry rei78/org-capture-git-queue))
+        (rei78/org-capture-git-run-next)))))
 
-  (defun rei78/org-capture-queue-git-commit ()
-    "Asynchronously commit the file written by a finalized Org capture."
-    (unless org-note-abort
-      (when-let* ((file (buffer-file-name (org-capture-get :buffer)))
-                  (repository (vjc-git-root file)))
-        (let ((entry (cons repository (file-relative-name file repository))))
-          (unless (member entry rei78/org-capture-git-queue)
-            (push entry rei78/org-capture-git-queue))
-          (rei78/org-capture-git-run-next)))))
+(add-hook 'org-capture-after-finalize-hook #'rei78/org-capture-queue-git-commit)
 
-  (add-hook 'org-capture-after-finalize-hook #'rei78/org-capture-queue-git-commit)
+(setq org-capture-templates
+      '(        ("t" "Todo" entry
+                 (file "~/org/inbox.org")
+                 "* TODO %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n")
 
-  (setq org-capture-templates
-        '(        ("t" "Todo" entry
-                   (file "~/org/inbox.org")
-                   "* TODO %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n")
+                ("n" "Note" entry
+                 (file "~/org/notes.org")
+                 "* %?\n%U\n")
 
-                  ("n" "Note" entry
-                   (file "~/org/notes.org")
-                   "* %?\n%U\n")
+                ("j" "Journal" plain
+                 (file+datetree "~/org/journal.org")
+                 "%?\n")))
 
-                  ("j" "Journal" plain
-                   (file+datetree "~/org/journal.org")
-                   "%?\n")))
-
-  (global-set-key (kbd "C-c c") #'org-capture)
-  (global-set-key (kbd "C-c a") #'org-agenda)
+(global-set-key (kbd "C-c c") #'org-capture)
+(global-set-key (kbd "C-c a") #'org-agenda)

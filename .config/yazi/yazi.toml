@@ -2,7 +2,6 @@
 radio = [3, 3, 4]
 sort_by = "mtime"
 linemode = "size"
-show_hidden = true
 show_symlink = true
 sort_reverse = true
 enter = "enter"

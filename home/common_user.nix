@@ -275,6 +275,7 @@ let
     gnome-calendar
     cmark-gfm
     eww
+    pulseaudio
   ];
 
   # Keep small daily tools that Fedora's enabled repositories do not provide.
@@ -540,72 +541,72 @@ in
     };
 
     # awww.service (modules/desktop.nix) が動いている間だけ壁紙を回す。
-    systemd.user.services.cycle_wallpaper = {
-      Unit = {
-        Description = "Cycle wallpaper with wlmstr";
-        After = [ "awww.service" ];
-      };
-
-      Service = {
-        Type = "oneshot";
-        ExecCondition = "${pkgs.systemd}/bin/systemctl --user is-active --quiet awww.service";
-        ExecStart = lib.escapeShellArgs [
-          (lib.getExe wlmstr)
-          "next"
-          "seq"
-        ];
-        # wlmstr は awww / mpvpaper を PATH から呼ぶ。
-        Environment = [ "PATH=/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin" ];
-        StandardOutput = "journal";
-        StandardError = "journal";
-      };
-    };
-
-    systemd.user.timers.cycle_wallpaper = {
-      Unit.Description = "Cycle wallpaper every 15 minutes";
-
-      Timer = {
-        OnCalendar = "*-*-* *:00,15,30,45:00";
-        Persistent = false;
-      };
-
-      Install.WantedBy = [ "timers.target" ];
-    };
+    # systemd.user.services.cycle_wallpaper = {
+    #   Unit = {
+    #     Description = "Cycle wallpaper with wlmstr";
+    #     After = [ "awww.service" ];
+    #   };
+    #
+    #   Service = {
+    #     Type = "oneshot";
+    #     ExecCondition = "${pkgs.systemd}/bin/systemctl --user is-active --quiet awww.service";
+    #     ExecStart = lib.escapeShellArgs [
+    #       (lib.getExe wlmstr)
+    #       "next"
+    #       "seq"
+    #     ];
+    #     # wlmstr は awww / mpvpaper を PATH から呼ぶ。
+    #     Environment = [ "PATH=/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin" ];
+    #     StandardOutput = "journal";
+    #     StandardError = "journal";
+    #   };
+    # };
+    #
+    # systemd.user.timers.cycle_wallpaper = {
+    #   Unit.Description = "Cycle wallpaper every 15 minutes";
+    #
+    #   Timer = {
+    #     OnCalendar = "*-*-* *:00,15,30,45:00";
+    #     Persistent = false;
+    #   };
+    #
+    #   Install.WantedBy = [ "timers.target" ];
+    # };
 
     # GNOME セッション中だけ script/wallpaper_gnome.sh で壁紙を回す。
     # ログイン時 (GNOME Shell 起動時) にも 1 回切り替える。
-    systemd.user.services.cycle_wallpaper_gnome = {
-      Unit = {
-        Description = "Cycle GNOME wallpaper";
-        After = [ "org.gnome.Shell@wayland.service" ];
-      };
-
-      Service = {
-        Type = "oneshot";
-        ExecCondition = "${pkgs.systemd}/bin/systemctl --user is-active --quiet org.gnome.Shell@wayland.service";
-        ExecStart = lib.escapeShellArgs [
-          (lib.getExe pkgs.bash)
-          "${dotfilesDir}/script/wallpaper_gnome.sh"
-        ];
-        # find / shuf / gsettings を PATH から呼ぶ。
-        Environment = [ "PATH=/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin" ];
-        StandardOutput = "journal";
-        StandardError = "journal";
-      };
-
-      Install.WantedBy = [ "org.gnome.Shell@wayland.service" ];
-    };
-
-    systemd.user.timers.cycle_wallpaper_gnome = {
-      Unit.Description = "Cycle GNOME wallpaper every 15 minutes";
-
-      Timer = {
-        OnCalendar = "*-*-* *:00,15,30,45:00";
-        Persistent = false;
-      };
-
-      Install.WantedBy = [ "timers.target" ];
-    };
+    # systemd.user.services.cycle_wallpaper_gnome = {
+    #   Unit = {
+    #     Description = "Cycle GNOME wallpaper";
+    #     After = [ "org.gnome.Shell@wayland.service" ];
+    #   };
+    #
+    #   Service = {
+    #     Type = "oneshot";
+    #     ExecCondition = "${pkgs.systemd}/bin/systemctl --user is-active --quiet org.gnome.Shell@wayland.service";
+    #     ExecStart = lib.escapeShellArgs [
+    #       (lib.getExe pkgs.bash)
+    #       "${dotfilesDir}/script/wallpaper_gnome.sh"
+    #     ];
+    #     # find / shuf / gsettings を PATH から呼ぶ。
+    #     Environment = [ "PATH=/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin" ];
+    #     StandardOutput = "journal";
+    #     StandardError = "journal";
+    #   };
+    #
+    #   Install.WantedBy = [ "org.gnome.Shell@wayland.service" ];
+    # };
+    #
+    # systemd.user.timers.cycle_wallpaper_gnome = {
+    #   Unit.Description = "Cycle GNOME wallpaper every 15 minutes";
+    #
+    #   Timer = {
+    #     OnCalendar = "*-*-* *:00,15,30,45:00";
+    #     Persistent = false;
+    #   };
+    #
+    #   Install.WantedBy = [ "timers.target" ];
+    # };
 
     systemd.user.services.nix-profile-prune = {
       Unit.Description = "Expire old Nix and Home Manager profile generations";

@@ -66,6 +66,7 @@ set incsearch hlsearch
 set tabstop=4
 set shiftwidth=4
 set softtabstop=4
+set expandtab
 
 set list
 set listchars=tab:»\ ,trail:·,nbsp:␣
@@ -227,4 +228,18 @@ augroup lsp_keymaps
   autocmd!
   autocmd User LspAttached call s:OnLspAttach()
   autocmd User LspDetached call s:OnLspDetach()
+augroup END
+
+" file picker
+
+" Open fzf on a bare `vim`. The guard keeps it out of `vim file`, `vim -`,
+" and editor invocations such as `git commit` (which pass a file argument).
+" `execute 'Files'` is deliberate: writing `:Files |` would pass the space
+" before the bar as an argument and fzf#vim#files() rejects it as a directory.
+augroup StartupFilePicker
+  autocmd!
+  autocmd VimEnter *
+        \ if argc() == 0 && expand('%') == '' && &buftype == '' |
+        \   execute 'Files' |
+        \ endif
 augroup END
