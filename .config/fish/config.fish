@@ -16,8 +16,6 @@ if status is-interactive
         curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
     end
 
-    fish_config theme choose "Rosé Pine Dawn"
-
     set -g fish_history_max 1000000
     set -g fish_greeting
     set -U fish_ambiguous_case_sensitive
@@ -80,7 +78,7 @@ set -gx GTK_IM_MODULE fcitx
 set -gx QT_IM_MODULE fcitx
 set -gx XMODIFIERS @im=fcitx
 
-set -gx EDITOR vim
+set -gx EDITOR ehx
 set -gx NPM_CONFIG_PREFIX $HOME/.npm-global
 set -gx BUN_INSTALL $HOME/.cache/.bun
 

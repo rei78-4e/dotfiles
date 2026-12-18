@@ -10,7 +10,6 @@ call plug#begin('~/.local/share/vim/plugged')
 Plug 'junegunn/fzf.vim'
 Plug 'yegappan/lsp'
 Plug 'lifepillar/vim-mucomplete'
-Plug 'vimpostor/vim-lumen'
 Plug 'airblade/vim-gitgutter'
 Plug 'catppuccin/vim', { 'as': 'catppuccin', 'branch': 'main' }
 call plug#end()
@@ -21,6 +20,11 @@ let &t_SI = "\e[6 q"
 let &t_SR = "\e[4 q"
 let &t_EI = "\e[2 q"
 
+cnoremap <C-a> <Home>
+cnoremap <C-e> <End>
+cnoremap <C-f> <Right>
+cnoremap <C-b> <Left>
+
 augroup cursor_reset
   autocmd!
   autocmd VimEnter * call echoraw("\e[2 q")
@@ -29,25 +33,81 @@ augroup END
 
 set termguicolors
 
-" Apply a colorscheme without aborting startup when it is missing.
-function! s:ApplyScheme(name) abort
-  try
-    execute 'colorscheme' a:name
-  catch /^Vim\%((\a\+)\)\=:E185/
-    echohl WarningMsg
-    echomsg 'vimrc: colorscheme not found:' a:name
-    echohl None
-  endtry
-endfunction
+" Ask the terminal for its background colour (OSC 11). Vim defaults to
+" 'background' = light unless $COLORFGBG says otherwise, and ghostty/kitty do
+" not set it, so a dark terminal would otherwise load the latte scheme.
+let &t_RB = "\e]11;?\e\\"
 
 augroup AutoScheme
   autocmd!
-  autocmd User LumenLight call s:ApplyScheme('serendipity-morning')
-  autocmd User LumenDark call s:ApplyScheme('catppuccin_macchiato')
+  autocmd OptionSet background call s:apply_scheme()
+  autocmd ColorScheme * call s:my_highlights()
 augroup END
 
-set background=light
-call s:ApplyScheme('serendipity-morning')
+function! s:apply_scheme() abort
+  let name = &background ==# 'dark' ? 'catppuccin_macchiato' : 'catppuccin_latte'
+  if get(g:, 'colors_name', '') !=# name
+    execute 'colorscheme' name
+  endif
+  " ColorScheme does not fire when the scheme is loaded from this
+  " OptionSet handler, so apply the overrides here as well.
+  call s:my_highlights()
+endfunction
+
+function! s:my_highlights() abort
+  if &background ==# 'dark'
+    highlight StatusLine guifg=#a5adcb guibg=NONE gui=NONE
+    highlight StlBar     guifg=#a5adcb guibg=NONE gui=NONE
+    highlight StlFile    guifg=#cad3f5 guibg=#363a4f gui=bold
+    highlight StlDir     guifg=#a5adcb guibg=#1e2030
+    highlight SignColumn guibg=NONE ctermbg=NONE
+    highlight LineNr guifg=#6e738d guibg=NONE
+    highlight CursorLineNr guifg=#cad3f5 guibg=NONE gui=bold
+    highlight GitGutterAddLineNr    guifg=#a6da95 guibg=NONE
+    highlight GitGutterChangeLineNr guifg=#eed49f guibg=NONE
+    highlight GitGutterDeleteLineNr guifg=#ed8796 guibg=NONE
+  else
+    highlight StatusLine guifg=#8c8fa1 guibg=NONE gui=NONE
+    highlight StlBar     guifg=#8c8fa1 guibg=NONE gui=NONE
+    highlight StlFile    guifg=#4c4f69 guibg=#ccd0da gui=bold
+    highlight StlDir     guifg=#6c6f85 guibg=#e6e9ef
+    highlight SignColumn guibg=NONE ctermbg=NONE
+    highlight LineNr guifg=#9ca0b0 guibg=NONE
+    highlight CursorLineNr guifg=#4c4f69 guibg=NONE gui=bold
+    highlight GitGutterAddLineNr    guifg=#40a02b guibg=NONE
+    highlight GitGutterChangeLineNr guifg=#df8e1d guibg=NONE
+    highlight GitGutterDeleteLineNr guifg=#d20f39 guibg=NONE
+  endif
+  call s:mode_highlight()
+endfunction
+
+" Vim only auto-detects the background from t_RB when 'background' has not
+" been set explicitly, but every colorscheme sets it, so parse the OSC 11
+" response ourselves and let OptionSet reload the matching flavour.
+function! s:detect_background() abort
+  let l:m = matchlist(v:termrbgresp, 'rgb:\(\x\{1,4}\)/\?\(\x\{1,4}\)/\?\(\x\{1,4}\)')
+  if empty(l:m)
+    return
+  endif
+  let l:sum = 0
+  for l:i in [1, 2, 3]
+    let l:sum += str2nr(l:m[l:i], 16) * 255 / str2nr(repeat('f', len(l:m[l:i])), 16)
+  endfor
+  let l:bg = l:sum / 3 > 127 ? 'light' : 'dark'
+  if &background ==# l:bg
+    return
+  endif
+  " Unset the name first, otherwise setting 'background' makes Vim reload the
+  " current scheme (with the old background) before we pick the right one.
+  unlet! g:colors_name
+  let &background = l:bg
+  call s:apply_scheme()
+endfunction
+
+augroup TermBackground
+  autocmd!
+  autocmd TermResponseAll background call s:detect_background()
+augroup END
 
 set number
 set relativenumber
@@ -89,13 +149,26 @@ set noshowmode
 
 let g:modes = {'n': 'NORMAL', 'i': 'INSERT', 'R': 'REPLACE', 'v': 'VISUAL', 'V': 'V-LINE', "\<C-v>": 'V-BLOCK', 'c': 'COMMAND', 't': 'TERMINAL'}
 
-set statusline=\ %{get(g:modes,mode(),mode())}\ %{get(b:,'git_branch','')}\ %f\ %m%r%=%y\ %p%%\ %l:%c
+let &statusline = '%#StlMode# %{get(g:modes,mode(),mode())} %#StlBar# %p%% %l:%c%=%{empty(get(b:,"git_branch","")) ? "" : "\ue0a0 " . get(b:,"git_branch","")} %#StlFile# %{expand("%:t") ==# "" ? "[No Name]" : expand("%:t")}%m%r %#StlDir# %{expand("%:h:t")} %#StlBar# %y '
 
-augroup statusline_color
+" Colour the mode pill per mode. The rest of the bar stays transparent so the
+" terminal background shows through, like a lualine/helix statusline.
+function! s:mode_highlight() abort
+  let l:pair = get({'n': ['#8839ef', '#c6a0f6'], 'i': ['#40a02b', '#a6da95'],
+        \ 'R': ['#d20f39', '#ed8796'], 'v': ['#df8e1d', '#eed49f'],
+        \ 'V': ['#df8e1d', '#eed49f']}, mode()[0], ['#7287fd', '#b7bdf8'])
+  execute 'highlight StlMode guifg=#24273a guibg='
+        \ . l:pair[&background ==# 'dark'] . ' gui=bold'
+endfunction
+
+augroup statusline_mode
   autocmd!
-  autocmd InsertEnter * highlight StatusLine ctermfg=Black ctermbg=Green
-  autocmd InsertLeave * highlight StatusLine ctermfg=Black ctermbg=Blue
+  autocmd ModeChanged * call s:mode_highlight()
 augroup END
+
+" OptionSet does not fire during startup and :source triggers no event, so
+" load the scheme and apply the overrides explicitly.
+call s:apply_scheme()
 
 " git gutter
 
@@ -110,13 +183,11 @@ let g:gitgutter_sign_modified_removed = '~'
 let g:gitgutter_override_sign_column_highlight = 0
 
 " Colour the line numbers by git status as well as the signs.
-" The highlight groups are set in after/plugin/gitgutter.vim, because the
-" colorscheme is reloaded when vim-lumen fixes up 'background' during startup,
-" which resets the groups defined here.
+" colorscheme が読み込まれるとハイライトグループが初期化されるため、
+" after/plugin/gitgutter.vim に書いている指定は s:my_highlights() に移す。
 let g:gitgutter_highlight_linenrs = 1
 
 " fzf config
-
 
 command! -bang -nargs=? -complete=dir Files
   \ call fzf#vim#files(<q-args>,
@@ -128,13 +199,11 @@ let mapleader = " "
 
 nnoremap <C-p> :find<Space>
 
-
 inoremap jj <Esc>
 
 nnoremap <leader>f :Files<CR>
 nnoremap <leader>/ :Rg<CR>
 nnoremap <leader>b :Buffers<CR>
-nnoremap <leader>f :Files<CR>
 
 " supports
 

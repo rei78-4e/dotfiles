@@ -256,6 +256,7 @@ let
     slack
     gnome-text-editor
     gnome-tweaks
+    bibata-cursors # selected as the Plasma cursor theme
     kdePackages.kdenlive
     # shotcut
     mpv
@@ -329,14 +330,12 @@ in
       config.global.hide_env_diff = true;
     };
 
-    gtk = {
-      enable = true;
-      cursorTheme = {
-        name = "Bibata-Modern-Ice";
-        package = pkgs.bibata-cursors;
-        size = 20;
-      };
-    };
+    # GTK settings are owned by Plasma's GTK Config (kded gtkconfig), which
+    # rewrites ~/.gtkrc-2.0 and ~/.config/gtk-{3,4}.0/settings.ini with
+    # QSaveFile. That replaces Home Manager's symlinks with real files, so
+    # managing them here only causes backup collisions at activation.
+    # Cursor theme: set it in System Settings -> Appearance -> Cursors;
+    # Plasma propagates it to GTK applications.
 
     programs.tmux = {
       enable = true;

@@ -13,7 +13,11 @@ function fish_prompt
     end
 
     # path
-    echo -n -s $blue (prompt_pwd) $normal " "
+    set -l p (prompt_pwd)
+    if test (realpath "$PWD") != "$PWD"
+        set p "$p@"
+    end
+    echo -n -s $blue $p $normal " "
 
     # nix_shell_prompt
     if set -q IN_NIX_SHELL

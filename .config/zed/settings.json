@@ -30,19 +30,14 @@
   "cursor_animation": {
     "enabled": true
   },
-  "markdown_preview": {
-    "font_family": "Victor Mono",
-    "code_font_family": "Victor Mono"
-  },
-
   "when_closing_with_no_tabs": "close_window",
 
   "buffer_line_height": "standard",
-  "buffer_font_family": "Victor Mono",
+  "buffer_font_family": "Monaspace Radon",
   "buffer_font_fallbacks": ["PlemolJP Console", "Noto Sans CJK JP", "Symbols Nerd Font Mono"],
-  "buffer_font_weight": 800.0,
+  "buffer_font_weight": 500.0,
 
-  "ui_font_weight": 800.0,
+  "ui_font_weight": 600.0,
   "ui_font_family": "Victor Mono",
   "ui_font_fallbacks": ["PlemolJP"],
 
@@ -107,7 +102,7 @@
   },
   "base_keymap": "Zed",
   "ui_font_size": 14.0,
-  "buffer_font_size": 12.0,
+  "buffer_font_size": 13.0,
   "theme": {
     "mode": "light",
     "light": "macOS Classic Light",

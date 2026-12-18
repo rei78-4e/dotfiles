@@ -1,7 +1,7 @@
 # Empty values reset the configuration to the default value
 font-family = "MonaspaceRadon"
 font-family = "Noto Sans CJK JP"
-font-size = 10
+font-size = 11
 
 # font-feature = "-calt,-liga,-dlig"
 cursor-opacity = 0.2

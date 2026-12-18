@@ -56,7 +56,8 @@ function g
 end
 
 function gg
-    set -l dir (eza -1 -s modified -r --only-dirs "$HOME/Develop" |
+    set -l dir (find "$HOME/Develop" -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%T@ %f\n' |
+        sort -rn | cut -d' ' -f2- |
         fzf --no-sort --preview 'eza "$HOME/Develop/{}"')
 
     test -n "$dir"; and cd "$HOME/Develop/$dir"

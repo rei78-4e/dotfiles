@@ -606,7 +606,9 @@ soon as an emacsclient GUI frame is created."
     "oc" '(org-toggle-checkbox :which-key "toggle checkbox")
     "ol" '(org-insert-link :which-key "insert link")
     "oo" '(org-open-at-point :which-key "open link")
-    "oi" '(org-toggle-inline-images :which-key "toggle images")))
+    "oi" '(org-toggle-inline-images :which-key "toggle images")
+    "ok" '(org-kanban/initialize-at-end :which-key "kanban board")
+    "oK" '(org-kanban/shift :which-key "shift kanban row")))
 
 ;; (global-set-key (kbd "C-s") #'save-buffer)
 
@@ -1103,6 +1105,18 @@ identifiers."
   :ensure nil
   :after org
   :demand t)
+
+;; Kanban board rendered as an Org dynamic block.  `org-kanban/initialize-at-end'
+;; appends one to the current file; refresh it with `C-c C-c' on its
+;; `#+BEGIN: kanban' line.  On a board row, `org-kanban/shift' then accepts
+;; h/l to change TODO state and k/j to reorder the subtree.
+(use-package org-kanban
+  :after org
+  :commands (org-kanban/initialize-at-end
+             org-kanban/initialize-at-beginning
+             org-kanban/shift
+             org-kanban/next
+             org-kanban/prev))
 
 (use-package evil-org
   :after (evil org)
