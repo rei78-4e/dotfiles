@@ -28,7 +28,7 @@
        (map (fn [{:keys [id title app_id]}]
        (str id "\u0000display\u001f" (id2icon app_id) " " title)))
        (str/join "\n")
-       (#(as-> % lst (:out (sh {:in lst} "rofi" "-dmenu"))))
+       (#(as-> % lst (:out (sh {:in lst} "rofi" "-dmenu" "-p" ""))))
        (str/trim)
        (#(as-> % id (let [{:keys [out err exit]} (sh "niri" "msg" "action" "focus-window" "--id" id)]
          {:exit exit :out out :err err}))))]
