@@ -51,3 +51,5 @@ __pycache__/
 
 # tmux local overrides live next to tmux.conf (dir is symlinked from $HOME)
 .config/tmux/local.conf
+/.clj-kondo/.cache/v1
+/.lsp/.cache
