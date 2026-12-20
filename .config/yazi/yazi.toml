@@ -1,15 +1,10 @@
 [mgr]
-radio = [3, 3, 4]
+ratio = [3, 3, 4]
 sort_by = "mtime"
+sort_reverse = true
+sort_dir_first = false
 linemode = "size"
 show_symlink = true
-sort_reverse = true
-enter = "enter"
-sort_dir_first = false
-
-[[manager.prepend_rules]]
-name = ".git/"
-use = false
 
 [opener]
 pdf = [
@@ -19,20 +14,20 @@ pdf = [
 ]
 
 image = [
-  { run = "loupe %s1", orphan = true, desc = "Loupe" },
+  { run = "loupe %s", orphan = true, desc = "Loupe" },
   { run = "chromium %s", orphan = true, desc = "Chromium" },
 ]
 
 html = [
-  { run = "ehx %s", orphan = true, deesc = "helix"},
+  { run = "ehx %s", block = true, desc = "evil helix" },
+  { run = "vim %s", block = true, desc = "vim" },
   { run = "chromium %s", orphan = true, desc = "Chromium" },
-  { run = "vim %s", orphan = true, desc = "vim" },
   { run = "zeditor %s", orphan = true, desc = "Zed" },
   { run = "firefox %s", orphan = true, desc = "Firefox" },
 ]
 
 unzip = [
-  { run = '''sh -c 'p=$1; unzip -d "${p%.zip}" -- "$p"' sh %s1''', block = true, desc = "Extract ZIP with unzip" },
+  { run = '''sh -c 'unzip -d "${0%.zip}" -- "$0"' %s1''', block = true, desc = "Extract ZIP" },
 ]
 
 [open]

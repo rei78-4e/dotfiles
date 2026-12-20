@@ -352,11 +352,16 @@ in
       monaspace
       plemoljp
       victor-mono
+      zilla-slab
+      (callPackage ../pkgs/yuki-code.nix { })
+      (callPackage ../pkgs/yusei-magic.nix { })
+      (callPackage ../pkgs/zen-maru-gothic.nix { })
       noto-fonts
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
       noto-fonts-color-emoji
       biz-ud-gothic
+      iosevka-bin
       nerd-fonts.symbols-only
       (runCommand "harano-aji-fonts" { } ''
         mkdir -p "$out/share/fonts/opentype"
