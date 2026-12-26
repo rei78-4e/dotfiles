@@ -26,6 +26,9 @@ let
     mkdir -p $out/bin
     ln -s ${inputs.evil-helix.packages.${system}.default}/bin/hx $out/bin/ehx
   '';
+
+  agy = inputs.antigravity.packages.${system}.default;
+
   helix-git = inputs.helix-git.packages.${system}.helix.override {
     grammarOverlays = [
       (_final: prev: {
@@ -211,6 +214,7 @@ let
     # codex
     claude-code
     opencode
+    agy
 
     # ===== auth =====
     gnupg

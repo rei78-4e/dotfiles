@@ -1,9 +1,4 @@
 {
-  config,
-  pkgs,
-  lib,
-  inputs,
-  standalone ? false,
   ...
 }:
 {
@@ -30,9 +25,4 @@
     createDirectories = true;
     setSessionVariables = false;
   };
-
-  # herdr is retained in the NixOS closure.
-  home.packages = lib.optionals (!standalone) [
-    inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
 }

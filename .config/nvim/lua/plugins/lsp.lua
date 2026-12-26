@@ -189,7 +189,10 @@ end
 vim.lsp.enable(available)
 
 vim.diagnostic.config({
-  virtual_text = true,
+  virtual_text = false,
+  virtual_lines = {
+    overflow = "wrap",
+  },
   update_in_insert = false,
   severity_sort = true,
   signs = true,

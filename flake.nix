@@ -2,10 +2,7 @@
   description = "dotfiles: NixOS + flakes + Home Manager";
 
   inputs = {
-    # GraalVM 25.6 は静的ライブラリのシンボルマニフェスト (*.a.symbols) を要求するが、
-    # nixos-unstable (a349d4b) の buildGraalvm は生成しないため babashka がビルドできない。
-    # 修正済み rev に一時固定。unstable に修正が入ったら nixos-unstable に戻す。
-    nixpkgs.url = "github:NixOS/nixpkgs/6d57cd7c390736b607dd1f33c30d4eae94edd86a";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     nix-hazkey = {
       url = "github:aster-void/nix-hazkey/4f791a241963f6804420d69613c25c6d25610e73";
@@ -13,11 +10,6 @@
     };
     home-manager = {
       url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    herdr = {
-      url = "github:ogulcancelik/herdr/v0.9.5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -62,6 +54,11 @@
 
     # no nixpkgs.follows: evil-helix pins its own nixpkgs/rust-overlay
     evil-helix.url = "github:usagi-flow/evil-helix";
+
+    antigravity = {
+      url = "github:Hy4ri/antigravity-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

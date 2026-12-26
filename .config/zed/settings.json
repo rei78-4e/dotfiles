@@ -8,33 +8,41 @@
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
   "scrollbar": {
-    "show":"auto",
+    "show": "auto",
     "cursors": true,
     "search_results": true,
-    "git_diff": false
+    "git_diff": false,
   },
   "tabs": {
     "close_position": "left",
-    "activate_on_close": "neighbour"
+    "activate_on_close": "neighbour",
   },
   "on_last_window_closed": "quit_app",
   "relative_line_numbers": "enabled",
   "show_whitespaces": "trailing",
   "cli_default_open_behavior": "existing_window",
-  "icon_theme": "Zed (Default)",
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)",
+  },
   "autosave": {
     "after_delay": {
-      "milliseconds": 500
-    }
+      "milliseconds": 500,
+    },
   },
   "cursor_animation": {
-    "enabled": true
+    "enabled": true,
   },
   "when_closing_with_no_tabs": "close_window",
 
   "buffer_line_height": "standard",
   "buffer_font_family": "Monaspace Radon",
-  "buffer_font_fallbacks": ["PlemolJP Console", "Noto Sans CJK JP", "Symbols Nerd Font Mono"],
+  "buffer_font_fallbacks": [
+    "PlemolJP Console",
+    "Noto Sans CJK JP",
+    "Symbols Nerd Font Mono",
+  ],
   "buffer_font_weight": 500.0,
 
   "ui_font_weight": 600.0,
@@ -45,91 +53,92 @@
     "default_height": 599.0,
     "font_family": "Victor Mono",
     "font_size": 12.0,
-    "font_weight": 800.0
+    "font_weight": 800.0,
   },
 
   "project_panel": {
-    "dock": "left"
+    "dock": "left",
   },
   "outline_panel": {
-    "dock": "left"
+    "dock": "left",
   },
   "collaboration_panel": {
-    "dock": "left"
+    "dock": "left",
   },
   "agent": {
     "tool_permissions": {
       "tools": {
         "terminal": {
-          "default": "allow"
+          "default": "allow",
         },
         "write_file": {
-          "default": "allow"
-        }
-      }
+          "default": "allow",
+        },
+      },
     },
     "sandbox_permissions": {
-      "network_hosts": [
-        "raw.githubusercontent.com",
-        "zed.dev",
-        "file"
-      ]
+      "network_hosts": ["raw.githubusercontent.com", "zed.dev", "file"],
     },
     "default_profile": "write",
     "default_model": {
       "provider": "deepseek",
       "model": "deepseek-flash",
       "enable_thinking": true,
-      "effort": "high"
+      "effort": "high",
     },
     "dock": "right",
     "favorite_models": [],
-    "model_parameters": []
+    "model_parameters": [],
   },
   "git_panel": {
-    "dock": "left"
+    "dock": "left",
   },
   "telemetry": {
     "diagnostics": false,
     "metrics": false,
-    "anthropic_retention": false
+    "anthropic_retention": false,
   },
   "vim_mode": true,
   "agent_servers": {
     "codex-acp": {
-      "type": "registry"
-    }
+      "type": "registry",
+    },
   },
   "base_keymap": "Zed",
   "ui_font_size": 14.0,
   "buffer_font_size": 13.0,
   "theme": {
     "mode": "light",
-    "light": "macOS Classic Light",
-    "dark": "Rosé Pine Moon"
+    "light": "One Light",
+    "dark": "Rosé Pine Moon",
   },
   "experimental.theme_overrides": {
     "syntax": {
       "keyword": {
         "color": "#907aa9",
-        "font_style": "italic"
-      }
-    }
+        "font_style": "italic",
+      },
+    },
   },
   "indent_guides": {
     "enabled": true,
     "line_width": 2,
     "active_line_width": 2,
     "coloring": "indent_aware",
-    "background_coloring": "disabled"
+    "background_coloring": "disabled",
   },
   "colorize_brackets": true,
-"languages": {
-  "CSS": {
-   "format_on_save": "on"
+  "languages": {
+    "CSS": {
+      "format_on_save": "on",
+    },
+    "HTML": {
+      "format_on_save": "on",
+    },
   },
-  "HTML": {
-    "format_on_save": "on"
-  }
-}
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": true,
+    "show_parameter_hints": true,
+  },
 }

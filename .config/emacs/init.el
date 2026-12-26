@@ -287,6 +287,10 @@
 
 ;;; UI
 
+;; Use Unicode box-drawing characters (┌─┐│└┘) for TTY window and child-frame borders.
+(when (fboundp 'standard-display-unicode-special-glyphs)
+  (standard-display-unicode-special-glyphs))
+
 (defconst rei78/transparent-background-faces
   '(default
     fringe
@@ -523,6 +527,14 @@ soon as an emacsclient GUI frame is created."
   :commands eat
   :hook (eat-mode . evil-insert-state))
 
+(use-package agent-shell
+  :commands (agent-shell
+             agent-shell-new-shell
+             agent-shell-toggle)
+  :config
+  (with-eval-after-load 'evil
+    (evil-set-initial-state 'agent-shell-diff-mode 'emacs)))
+
 (use-package general
   :demand t
   :after evil
@@ -598,6 +610,11 @@ soon as an emacsclient GUI frame is created."
     "u" '(undo-redo :which-key "undo redo")
     "s" '(consult-imenu :which-key "outline")
     "S" '(consult-org-heading :which-key "org headings")
+    "c" '(:ignore t :which-key "clojure")
+    "cj" '(cider-jack-in :which-key "jack-in")
+    "ce" '(cider-eval-last-sexp :which-key "eval sexp")
+    "cb" '(cider-eval-buffer :which-key "eval buffer")
+    "cn" '(cider-repl-set-ns :which-key "set ns")
     "t" '(:ignore t :which-key "toggle")
     "tb" '(rei78/toggle-theme :which-key "toggle theme")
     "tt" '(rei78/toggle-term :which-key "terminal")
@@ -721,7 +738,7 @@ soon as an emacsclient GUI frame is created."
   :bind (("C-x b" . consult-buffer)
          ("M-y" . consult-yank-pop))
   :custom
-  (consult-fd-args "fd --color=never --hidden --exclude .git")
+  (consult-fd-args "fd --color=never --hidden --no-require-git --exclude .git")
   (consult-ripgrep-args "rg --null --line-buffered --color=never --max-columns=1000 --path-separator / --smart-case --hidden --glob !.git"))
 
 (use-package beframe
@@ -736,7 +753,7 @@ soon as an emacsclient GUI frame is created."
     (setq consult-buffer-list-function #'rei78/consult-beframe-buffer-list)))
 
 (defconst rei78/fzf-fd-args
-  '("fd" "--color=never" "--hidden"
+  '("fd" "--color=never" "--hidden" "--no-require-git"
     "--exclude" ".git"
     "--exclude" ".cache"
     "--exclude" "node_modules")
@@ -879,19 +896,48 @@ identifiers."
 (use-package lua-mode :mode "\\.lua\\'")
 (use-package zig-mode :mode "\\.zig\\'")
 (use-package typst-ts-mode :mode "\\.typ\\'")
+(use-package websocket)
+;; Drop any unregistered checkout left behind by an interrupted clone so
+;; noninteractive daemon startup does not block on an overwrite prompt.
+(let ((dir (expand-file-name "typst-preview" package-user-dir)))
+  (when (and (file-directory-p dir)
+             (not (package-installed-p 'typst-preview)))
+    (delete-directory dir t)))
+(use-package typst-preview
+  :vc (:url "https://github.com/havarddj/typst-preview.el" :rev :newest)
+  :commands (typst-preview-mode
+             typst-preview-start
+             typst-preview-stop
+             typst-preview-restart
+             typst-preview-send-position
+             typst-preview-open-browser)
+  :custom
+  (typst-preview-browser "xwidget"))
 (use-package kdl-mode :mode "\\.kdl\\'")
 (use-package json-mode :mode "\\.jsonc?\\'")
 (use-package web-mode
   :mode ("\\.astro\\'" "\\.tsx?\\'" "\\.jsx\\'"))
 
-;; Clojure editing and REPL support come from package.el (MELPA): clojure-mode
-;; provides the major modes, paredit handles structural editing, and CIDER
-;; supplies cider-jack-in / cider-connect against a running nREPL.
-;; clojure-mode's own autoloads map .clj/.cljc/.cljs/.edn to the right modes.
+;; Clojure editing and REPL support come from package.el (MELPA / ELPA).
+;; clojure-mode supplies the .clj/.cljc/.cljs/.edn autoloads, clojure-ts-mode
+;; provides the tree-sitter major modes, lispyville handles structural editing
+;; under evil, and CIDER supplies cider-jack-in / cider-connect against a
+;; running nREPL.  Emacs 31 installs the Clojure tree-sitter grammar on first
+;; use, so no manual `treesit-install-language-grammar' step is needed here.
 (use-package clojure-mode)
-(use-package paredit
-  :hook ((clojure-mode clojurec-mode clojurescript-mode) . paredit-mode))
-(use-package cider)
+(use-package clojure-ts-mode)
+(dolist (m '((clojure-mode . clojure-ts-mode)
+             (clojurescript-mode . clojure-ts-clojurescript-mode)
+             (clojurec-mode . clojure-ts-clojurec-mode)))
+  (add-to-list 'major-mode-remap-alist m))
+(use-package lispyville
+  :hook (clojure-ts-mode . lispyville-mode)
+  :config (lispyville-set-key-theme '(operators c-w additional slurp/barf-cp)))
+(use-package cider
+  ;; clojure-lsp (via Eglot) owns xref/definition jumps; CIDER keeps the
+  ;; REPL-connected dynamic information (eval, eldoc, completion).  Use :init
+  ;; because `cider-mode' is autoloaded from cider-mode.el, not cider.el.
+  :init (setq cider-use-xref nil))
 
 (defun rei78/scratchpad-frame-p ()
   "Return non-nil when the selected frame is the Scratchpad Emacs frame."
@@ -955,10 +1001,10 @@ identifiers."
          (css-mode . eglot-ensure)
          (html-mode . eglot-ensure)
          (html-ts-mode . eglot-ensure)
-         (clojure-mode . rei78/clojure-eglot-ensure))
+         (clojure-ts-mode . rei78/clojure-eglot-ensure))
   :config
   (dolist (entry
-           '(((clojure-mode clojurec-mode clojurescript-mode) . ("clojure-lsp"))
+           '(((clojure-ts-mode clojure-mode clojurec-mode clojurescript-mode) . ("clojure-lsp"))
              ((nix-mode nix-ts-mode) . ("nil"))
              ((rust-mode rust-ts-mode) . ("rust-analyzer"))
              ((go-mode go-ts-mode) . ("gopls"))
@@ -1117,6 +1163,11 @@ identifiers."
              org-kanban/shift
              org-kanban/next
              org-kanban/prev))
+
+(use-package markdown-mode
+  :ensure t
+  :bind (:map markdown-mode-map
+              ("C-c C-j" . consult-outline)))
 
 (use-package evil-org
   :after (evil org)
@@ -1419,9 +1470,9 @@ identifiers."
 (defun rei78/org-inbox-subtree-to-notes ()
   "Move the Inbox subtree at point into notes.org as a level-one entry.
 
-The source subtree is replaced with an ID link.  The destination root heading
-is always level one; its former TODO state, priority, and tags are omitted.
-Child headings keep their relative depth."
+  The source subtree is replaced with an ID link.  The destination root heading
+  is always level one; its former TODO state, priority, and tags are omitted.
+  Child headings keep their relative depth."
   (interactive)
   (unless (derived-mode-p 'org-mode)
     (user-error "This command is only available in Org buffers"))
@@ -1530,7 +1581,7 @@ Child headings keep their relative depth."
   "Asynchronously commit the file written by a finalized Org capture."
   (unless org-note-abort
     (when-let* ((file (buffer-file-name (org-capture-get :buffer)))
-                (repository (vjc-git-root file)))
+                (repository (vc-git-root file)))
       (let ((entry (cons repository (file-relative-name file repository))))
         (unless (member entry rei78/org-capture-git-queue)
           (push entry rei78/org-capture-git-queue))

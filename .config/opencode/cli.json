@@ -7,7 +7,6 @@
   "tabs": {
     "mode": "off"
   },
-  "plugins": ["./herdr-opencode"],
   "keybinds": {
     "session.page.up": "ctrl+u",
     "session.page.down": "ctrl+d",
